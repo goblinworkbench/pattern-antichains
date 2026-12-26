@@ -2,8 +2,9 @@ MIT License
 
 Copyright (c) 2026 Goblin Workbench
 
-Applies to the programs in checks/ and figures/figures.py. The paper, the other
-documents and the figures are licensed under CC BY 4.0, see LICENSE-CC-BY-4.0.txt.
+Applies to the programs in checks/, figures/figures.py and the Lean files in
+lean/. The paper, the other documents and the figures are licensed under
+CC BY 4.0, see LICENSE-CC-BY-4.0.txt.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

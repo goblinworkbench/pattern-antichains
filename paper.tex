@@ -124,10 +124,10 @@ Consequently
 \]
 \end{theorem}
 
-Here $\eps_n\sim\sqrt{2\pi/n}$ (where $\pi$ is the number), so the error is $O(n^{-1/2})$. The upper bound has been checked by the Lean proof assistant; the construction that reaches it has not. The repository's file \texttt{STATEMENTS.md} sets the statements side by side.
+Here $\eps_n\sim\sqrt{2\pi/n}$ (where $\pi$ is the number), so the error is $O(n^{-1/2})$. The upper bound has been checked by the Lean proof assistant; the construction that reaches it has not. The repository's file \texttt{STATEMENTS.md} says exactly what Lean covers.
 
 \begin{remark}[Upward closed families]\label{upclosed}
-The proof uses only one property of $\mathcal Q=[\sigma,\pi]$: it is a nonempty family of patterns of $\pi$ that is \emph{upward closed}, meaning that $\tau\in\mathcal Q$ and $\tau\le\tau'\le\pi$ imply $\tau'\in\mathcal Q$. So Theorem~\ref{upper}, and Theorems~\ref{rigid} and~\ref{finitely} below, hold for every such family. The Lean check concerns intervals.
+The proof uses only one property of $\mathcal Q=[\sigma,\pi]$: it is a nonempty family of patterns of $\pi$ that is \emph{upward closed}, meaning that $\tau\in\mathcal Q$ and $\tau\le\tau'\le\pi$ imply $\tau'\in\mathcal Q$. So Theorem~\ref{upper}, and Theorems~\ref{rigid} and~\ref{finitely} below, hold for every such family. The Lean proof is for intervals only.
 \end{remark}
 
 \begin{theorem}[The constants are approached by intervals]\label{main}
@@ -936,6 +936,8 @@ Program&What it tests\\\midrule
 
 \smallskip
 \noindent These tests can catch a wrong formula or a badly described construction. They cannot confirm the lower bound. Its estimates begin to say something at sizes no computer can reach. At reachable sizes the second moment is well above its limit. The array tests use tiny parameters and random subsets repaired to be good, so they test the logic of Section~\ref{sec:array} but not Lemma~\ref{goodprob}. For the upper bound the tests of Lemma~\ref{drop} are meaningful, and those of Theorem~\ref{upper} are weak, because $\eps_n$ is large for small $n$.
+
+\paragraph{What Lean checks.} The folder \texttt{lean} of the repository contains a proof of Lemma~\ref{drop} and of the four inequalities of Theorem~\ref{upper}, for all intervals, and of $\eps_n\le\sqrt{32/(n+1)}$. After the lemma that proof takes a different route from ours. So Lean confirms the theorem, but not each step of Section~\ref{sec:upper}, and nothing in Section~\ref{sec:near}. A few finite statements from Sections~\ref{sec:profiles}, \ref{sec:graph}, \ref{sec:sharp} and~\ref{sec:array} are also proved there as separate pieces, under hypotheses that have not been checked for the array itself. The construction as a whole, and every estimate with probabilities, is unverified.
 
 \section{Related work}\label{sec:related}
 \paragraph{The question.} McNamara and Steingr\'imsson~\cite{ms} studied the topology of intervals in the pattern order and asked (Questions 9.5) whether all intervals are Sperner, that is $\wdth=R$, and if so strongly Sperner. For the \emph{consecutive} pattern order, Elizalde and McNamara~\cite{em} proved that all intervals are strongly Sperner. Hughes~\cite{hughes} answered the question for the classical order in the negative. The interval $[213,2574613]$ has $\wdth=8$ and $R=7$, and there is a family of permutations of length $6k+4$ whose sets of all patterns have deficiency exactly $k$. According to the paper, eight of its nine main results are verified in Lean~4. Hughes then asks for ``the true maximum Sperner deficiency over all $S_n$'', and whether $\wdth/R$ is bounded over all intervals. The data and the family there concern the set of all patterns of one permutation. The present paper is about the version with both ends free, which Hughes did not state.

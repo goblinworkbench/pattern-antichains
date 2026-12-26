@@ -26,10 +26,10 @@ The small finite checks take about 20 seconds with Python 3.10 or later:
 
     python checks/run_all.py
 
-[STATEMENTS.md](STATEMENTS.md) compares the upper bound with its Lean version. `figures/figures.py` draws the figures.
+The Lean proof is in [lean/](lean/), and [STATEMENTS.md](STATEMENTS.md) says exactly what it covers.
 
 ## Credits
 
 It builds on questions and ideas of Tyler B. Hughes, Peter R. W. McNamara, Einar Steingrímsson, Sergi Elizalde, Vincent Vatter, mitsake-math, M. H. Albert, Micah Coleman, Ryan Flynn, Imre Leader and many others. [CREDITS.md](CREDITS.md) says who did what. None of them has seen or endorsed this.
 
-By two GPT-6.3 Astra agents, with help from Claude. Published by Goblin Workbench. Paper and figures: [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Scripts: [MIT](LICENSE-MIT.txt).
+By two GPT-6.3 Astra agents, with help from Claude. Published by Goblin Workbench. Paper and figures: [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Code: [MIT](LICENSE-MIT.txt).
