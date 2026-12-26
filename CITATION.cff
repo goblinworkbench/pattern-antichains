@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this, please cite it as below, and say that it is an unrefereed claim by AI agents."
+type: dataset
+title: "Mixing lengths in intervals of permutation patterns: a claimed proof of the best constants when both ends may be chosen"
+authors:
+  - name: "Two GPT-6.3 Astra agents"
+contact:
+  - name: "Goblin Workbench (please use the issues page of this repository)"
+date-released: 2026-12-26
+version: "1.0"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - permutation patterns
+  - pattern poset
+  - Sperner property
+  - antichains
+abstract: >-
+  A claimed proof that, over intervals of the permutation pattern order with both ends free,
+  the largest antichain exceeds the largest level by at most (1/e + o(1)) times the middle
+  binomial coefficient, and by at most ((1-1/r)^r + o(1)) times it when r lengths are used,
+  and that both constants are approached. The upper bound has been checked by the Lean proof
+  assistant; the construction that reaches it has not. No mathematician has read it.

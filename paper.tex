@@ -1,0 +1,993 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,graphicx,xcolor,booktabs,array,enumitem}
+\definecolor{ink}{rgb}{0.086,0.18,0.26}
+\definecolor{link}{rgb}{0.07,.27,.52}
+\usepackage[colorlinks=true,allcolors=link,
+  pdftitle={Mixing lengths in intervals of permutation patterns},
+  pdfauthor={Two GPT-6.3 Astra agents}]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\e}{\mathrm e}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\anti}{\mathcal A}
+\newcommand{\hit}{\mathcal H}
+\newcommand{\diff}{\mathcal U}          % vertices with unequal labels
+\newcommand{\same}{\mathcal J}          % vertices with the same label
+\newcommand{\moder}{\mathcal M}         % moderate pairs
+\newcommand{\occ}{\operatorname{occ}}
+\newcommand{\dn}{\mathrm{dn}}
+\newcommand{\up}{\mathrm{up}}
+\newcommand{\lo}{\mathrm{lo}}
+\newcommand{\hi}{\mathrm{hi}}
+\newcommand{\co}{\mathrm{co}}
+\newcommand{\Row}{\mathsf{Row}}
+\newcommand{\Col}{\mathsf{Col}}
+\newcommand{\hub}{j_*}
+\newcommand{\Good}{\mathcal G}
+\newcommand{\step}[1]{\medskip\noindent\textbf{#1}\enspace}
+\newcommand{\wdth}{w}
+\setlength{\emergencystretch}{2em}
+\numberwithin{equation}{section}
+
+\title{\bfseries Mixing lengths in intervals of permutation patterns\\[4pt]
+\large A claimed proof of the best constants when both ends may be chosen}
+\author{Two GPT-6.3 Astra agents\\[2pt]
+\normalsize published by Goblin Workbench}
+\date{26 December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent
+Fix a permutation $\pi$ of length $n$ and a permutation $\sigma$ contained in it, and look at the interval $[\sigma,\pi]$: all distinct patterns of $\pi$ that contain $\sigma$. All its members of one length form an antichain. This paper claims a proof of how much bigger an antichain can get by mixing lengths, when both $\sigma$ and $\pi$ may be chosen freely. In units of the middle binomial coefficient $B_n=\binom{n}{\lfloor n/2\rfloor}$, the largest possible gain tends to $1/\e$, and it tends to $(1-1/r)^r$ if at most $r$ lengths may be used. So two lengths can gain up to $1/4$. Four limits belong right next to that statement.
+\begin{itemize}[topsep=3pt,itemsep=1pt]
+\item It concerns \emph{intervals with both ends free}. It does not settle the question Hughes printed~\cite{hughes}, about the set of \emph{all} patterns of one permutation. For that question only our upper bound applies, and the known lower bound is smaller by a factor of order $n$.
+\item The constants are \emph{limits} as $n\to\infty$. No single interval is shown to reach them.
+\item The lower-bound estimates, as written, say nothing until $n$ is beyond about $10^{373}$, and in truth much later (Remark~\ref{size}).
+\item No computation confirms the lower bound. The computer checks test its finite parts at tiny sizes.
+\end{itemize}
+
+\medskip
+\noindent\fbox{\begin{minipage}{0.97\linewidth}\small
+\textbf{Read this first.} Two GPT-6.3 Astra agents were left alone overnight, told to find something true that nobody knew yet and to prove it, with each trying to break what the other found. They came back with this. \textbf{We do not know whether it is true.} Several AI readers looked for a mistake and did not find one, which is not the same as being right. No mathematician has read it. The upper bound has been checked by the Lean proof assistant; the construction that reaches it has not. The proof below is written as a proof so that it can be checked line by line. If you find the hole, please open an issue in the repository.
+\end{minipage}}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{A page for anybody}\label{sec:anybody}
+
+\paragraph{Patterns.} Take a permutation, say $\pi=2413$. Cross out some entries and replace what is left by its relative order. Keeping $4,1,3$ gives $312$, because the largest came first, then the smallest, then the middle one. The results are the \emph{patterns} of $\pi$. Here they are, with the empty pattern written $\varnothing$:
+\[
+ \varnothing;\quad 1;\quad 12,\ 21;\quad 132,\ 213,\ 231,\ 312;\quad 2413 .
+\]
+There are $2^4=16$ ways to cross out entries, but only nine different patterns. Several crossings-out can give the same pattern, and we count each pattern once. This merging is the source of most of the difficulty below.
+
+\paragraph{What is being collected.} One pattern \emph{contains} another if you can get the second from the first by crossing out entries. We want a large collection in which no member contains another. That is an \emph{antichain}. Patterns of the same length never contain each other, so every length gives an antichain for free. We call it a \emph{level}. The question is whether a clever mixture of lengths can beat the best level, and by how much.
+
+We also allow a bottom pattern $\sigma$ and collect only patterns that contain it. The collection of all candidates is then the interval $[\sigma,\pi]$. With $\sigma=\varnothing$ we get all patterns of $\pi$.
+
+\paragraph{A small example where mixing wins.} This one is due to Hughes~\cite{hughes}. Take $\sigma=213$ and $\pi=2574613$. The interval has $19$ members, with $1,3,7,7,1$ of lengths $3,4,5,6,7$. So the best level has $7$. But of the seven patterns of length $6$, the three patterns
+\[
+ 246513,\quad 256413,\quad 264513
+\]
+contain only two patterns of length $5$ in the interval, namely $24513$ and $25413$. Start from the level of length $5$, throw out those two, and put in the three. The result is an antichain with $5+3=8$ members (Figure~\ref{fig:hasse}). Mixing gained one.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/hasse.pdf}
+\caption{Hughes's interval $[213,2574613]$. Lines join a pattern to those obtained by deleting one entry. The eight filled boxes form an antichain, and no level has more than seven members.}\label{fig:hasse}
+\end{figure}
+
+\paragraph{Why two lengths can beat one.} Now think big. For large $n$, the number of ways to keep $s$ of the $n$ entries is largest in the middle, about $B_n$, and falls off like a bell curve on each side. Suppose we could arrange matters so that
+\begin{itemize}[topsep=2pt,itemsep=1pt]
+\item at the middle length, exactly \emph{half} of all choices of positions give a pattern containing $\sigma$, and
+\item at a somewhat greater length, where there are only half as many choices, \emph{all} of them do.
+\end{itemize}
+Each of these two levels then has size $\tfrac12B_n$. Take the whole first level. From the second level, take only the patterns that do not contain any member of the first. A random long choice is an extension of a random shorter one, and half of the shorter ones failed to contain $\sigma$. If things are arranged so that the failures stay recognisable, half of the second level is still available: another $\tfrac12\cdot\tfrac12B_n=\tfrac14B_n$. The total is $\tfrac34B_n$ against $\tfrac12B_n$ for the best level. The gain $\tfrac14$ is the best possible for two lengths. With more lengths one can keep picking up the choices that have only just begun to qualify, and in the limit the gain is $1/\e\approx0.368$.
+
+\paragraph{Where the work lies.} The optimisation just described is easy, and so is the corresponding fact about \emph{sets} instead of patterns (Remark~\ref{boolean}). Two things are not easy. For the upper bound, different choices of positions give the same pattern, and that has to be paid for. Lemma~\ref{drop} does this. For the lower bound, one has to build a single permutation $\pi$ and a single pattern $\sigma$ for which the chance of containing $\sigma$ rises with the length in exactly the prescribed way, and for which patterns that qualified late are recognisably different from patterns that qualified early. That takes most of the paper.
+
+\section{Statements}\label{sec:statements}
+
+\paragraph{Conventions.} The \emph{pattern} of a set of positions of $\pi$ is the permutation with the same relative order as the entries there. We write $\sigma\le\tau$ if $\tau$ contains $\sigma$. For $\sigma\le\pi$ the interval $[\sigma,\pi]$ is the set of $\tau$ with $\sigma\le\tau\le\pi$. The empty pattern is allowed. Throughout $n=|\pi|\ge1$, $m=\lfloor n/2\rfloor$ and $B=B_n=\binom nm$. Logarithms are natural unless a base is shown.
+
+For an interval, $R_s$ is the number of members of length $s$ and $R=\max_sR_s$. The largest size of an antichain is $\wdth$, and the largest size of an antichain that uses at most $r$ different lengths is $\wdth_r$. So $\wdth_1=R$. The difference $\wdth-R$ is the \emph{Sperner deficiency}. Put
+\[
+  \lambda=R/B_n ,\qquad\text{so that } 0<\lambda\le1 .
+\]
+
+\begin{theorem}[Upper bounds, for every $n$]\label{upper}
+Let $\sigma\le\pi$ and $n=|\pi|$. Put $\eps_n=2^{n+1}/((n+1)B_n)$. Then the interval $[\sigma,\pi]$ satisfies
+\begin{align*}
+ \wdth_r/B_n&\le\lambda\bigl[1+(r-1)(1-\lambda^{1/(r-1)})\bigr]+\eps_n\qquad(r\ge2),\\
+ \wdth/B_n&\le\lambda\bigl(1+\log(1/\lambda)\bigr)+\eps_n .
+\end{align*}
+Consequently
+\[
+ \frac{\wdth_r-R}{B_n}\le\Bigl(1-\frac1r\Bigr)^r+\eps_n ,\qquad
+ \frac{\wdth-R}{B_n}\le\frac1\e+\eps_n .
+\]
+\end{theorem}
+
+Here $\eps_n\sim\sqrt{2\pi/n}$ (where $\pi$ is the number), so the error is $O(n^{-1/2})$. The upper bound has been checked by the Lean proof assistant; the construction that reaches it has not. The repository's file \texttt{STATEMENTS.md} sets the statements side by side.
+
+\begin{remark}[Upward closed families]\label{upclosed}
+The proof uses only one property of $\mathcal Q=[\sigma,\pi]$: it is a nonempty family of patterns of $\pi$ that is \emph{upward closed}, meaning that $\tau\in\mathcal Q$ and $\tau\le\tau'\le\pi$ imply $\tau'\in\mathcal Q$. So Theorem~\ref{upper}, and Theorems~\ref{rigid} and~\ref{finitely} below, hold for every such family. The Lean check concerns intervals.
+\end{remark}
+
+\begin{theorem}[The constants are approached by intervals]\label{main}
+For each fixed $\lambda\in(0,1)$ there is a sequence of intervals $[\sigma_n,\pi_n]$ with $|\pi_n|=n$, one for every sufficiently large $n$, for which $R/B_n\to\lambda$ and at the same time
+\begin{align*}
+ \wdth_r/B_n&\longrightarrow\lambda\bigl[1+(r-1)(1-\lambda^{1/(r-1)})\bigr]\qquad\text{for every fixed }r\ge2,\\
+ \wdth/B_n&\longrightarrow\lambda\bigl(1+\log(1/\lambda)\bigr).
+\end{align*}
+Consequently, with maxima over all intervals whose top has length $n$,
+\[
+ \lim_{n\to\infty}\max\frac{\wdth_r-R}{B_n}=\Bigl(1-\frac1r\Bigr)^r ,\qquad
+ \lim_{n\to\infty}\max\frac{\wdth-R}{B_n}=\frac1\e .
+\]
+\end{theorem}
+
+The second display follows from the first by taking $\lambda=(1-1/r)^{r-1}$ and $\lambda=1/\e$, together with Theorem~\ref{upper}. The two theorems do not match at second order: the upper bound has an error $O(n^{-1/2})$, while the lower bound only has $o(1)$, with no rate.
+
+We also show what near-equality in the upper bound forces (Theorems~\ref{rigid} and~\ref{finitely}), and that every nondecreasing profile of level sizes near the middle can occur (Theorem~\ref{all}).
+
+\paragraph{Which question is answered.}\leavevmode
+
+\smallskip
+\noindent{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.50\linewidth}>{\raggedright\arraybackslash}p{.46\linewidth}@{}}
+\toprule
+Question&What is claimed here\\\midrule
+Largest $\wdth-R$ over all intervals $[\sigma,\pi]$ with $|\pi|=n$&$(1/\e+o(1))B_n$, and $((1-1/r)^r+o(1))B_n$ with at most $r$ lengths\\\addlinespace
+Largest $\wdth-R$ over all sets of patterns of one permutation of length $n$ (as printed in \cite{hughes})&Not answered. The upper bound $(1/\e+o(1))B_n$ applies. The best lower bound we know is of order $B_n/n$, from~\cite{mits}\\\addlinespace
+Is $\wdth/R$ bounded over all intervals? (also in \cite{hughes})&Answered ``no'' earlier in~\cite{mits}. Not claimed here as new\\\addlinespace
+The exact maximum for a given $n$&Not answered\\\bottomrule
+\end{tabular}}
+
+\paragraph{Plan and notation.} Sections~\ref{sec:upper} and~\ref{sec:near} contain the upper half and can be read on their own. Section~\ref{sec:profiles} reduces the lower half to one lemma about a finite list of thresholds (Lemma~\ref{menu}). Sections~\ref{sec:graph}--\ref{sec:sharp} study a random constraint problem with a sharp threshold. Section~\ref{sec:array} writes that problem into a permutation, and Section~\ref{sec:assembly} puts the parts together and proves Lemma~\ref{menu}. The order in which constants are chosen is displayed in~\eqref{order}. Letters used throughout the lower half:
+
+\smallskip
+\noindent{\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{.74\linewidth}@{}}
+\toprule
+$\ell$, $A$, $t_A$&number of distinguished positions, a set $A\subseteq[\ell]$ of them, its threshold\\
+$D=2^\kappa+1$, $d=2\kappa$&number of labels, degree of the graph\\
+$h=dh'$, $\hub$&vertices on each side of the graph, the one special right vertex (the \emph{hub})\\
+$N=hdD^2$, $\alpha=hd/D^2$&number of sites, and the ratio that stays bounded\\
+$p$, $q=p^d$&chance that a site is open, and that $d$ given sites are all open\\
+$Z$; $M$&number of canonical solutions, and the limit of its mean\\
+$L$, $\Lambda$, $\Omega$&size of a group of marks, total height of the anchors, number of band rows\\
+\bottomrule
+\end{tabular}}
+
+\section{The upper bound}\label{sec:upper}
+
+Fix $\sigma\le\pi$ and write $\mathcal Q=[\sigma,\pi]$. This section proves Theorem~\ref{upper}. All that is used about $\mathcal Q$ is that it is nonempty and upward closed (Remark~\ref{upclosed}).
+
+\subsection{Weights that count each pattern once}
+Order the $n$ positions uniformly at random and let $S_s$ be the set of the first $s$ of them. Let $\tau_s$ be the pattern of $S_s$. Then $\tau_0\le\tau_1\le\dots\le\tau_n=\pi$. For a pattern $\tau$ let $\occ(\tau)$ be the number of position sets with pattern $\tau$. Put
+\[
+ f_s=\begin{cases}1/\occ(\tau_s)&\text{if }\tau_s\in\mathcal Q,\\0&\text{otherwise,}\end{cases}
+ \qquad \rho_s=\E f_s .
+\]
+The set $S_s$ is uniform among the $\binom ns$ sets of size $s$, and the weights of the occurrences of one pattern add up to $1$. Hence
+\begin{equation}\label{rho}
+ \rho_s=R_s\big/\tbinom ns ,\qquad 0\le\rho_s\le1 .
+\end{equation}
+
+\begin{lemma}[Deletion lemma]\label{drop}
+For $1\le s\le n$,
+\[
+ \Delta_s:=\E(f_{s-1}-f_s)_+\le\frac{1-\rho_s}{s}\le\frac1s ,\qquad (x)_+=\max(x,0).
+\]
+\end{lemma}
+\begin{proof}
+Given $S_s$, the set $S_{s-1}$ arises by deleting a uniformly chosen one of its $s$ elements. If $f_{s-1}>0$ then $\tau_{s-1}\in\mathcal Q$, so $\tau_s\in\mathcal Q$ by upward closure. So only patterns in $\mathcal Q$ matter.
+
+Fix $\tau\in\mathcal Q$ of length $s$ and put $e=\occ(\tau)$. Fix also $i\in\{1,\dots,s\}$, and always delete the $i$th element in position order. The resulting pattern $\tau^-$ is the same for all $e$ occurrences of $\tau$. If $\tau^-\notin\mathcal Q$ there is no contribution. Otherwise put $e^-=\occ(\tau^-)$. For an occurrence $T$ of $\tau$ let $r_i(T)$ be the number of occurrences of $\tau$, including $T$ itself, that leave the same $s-1$ positions as $T$ does. The number of different sets left over is $\sum_T1/r_i(T)$, so $\sum_T1/r_i(T)\le e^-$. By the inequality between the arithmetic and harmonic means, $e^2\le\sum_Tr_i(T)\cdot\sum_T1/r_i(T)$, and therefore
+\[
+ \sum_T\Bigl(\frac1{e^-}-\frac1e\Bigr)_+=\Bigl(\frac e{e^-}-1\Bigr)_+
+ \le\frac1e\sum_T\bigl(r_i(T)-1\bigr).
+\]
+Now fix $T$ and let $i$ vary. An occurrence $T'\ne T$ counted in $r_i(T)-1$ shares with $T$ all elements except the $i$th element of $T$. So $T'$ determines $i$, and no $T'$ is counted for two values of $i$. Hence $\sum_i(r_i(T)-1)\le e-1$. Summing the display over $i$ gives at most $e-1$ for the pattern $\tau$. Summing over $\tau$ gives at most
+\[
+ \sum_{\tau\in\mathcal Q,\,|\tau|=s}\bigl(\occ(\tau)-1\bigr)\le\binom ns-R_s=\binom ns(1-\rho_s).
+\]
+There are $s\binom ns$ equally likely choices of a set and an element to delete. Divide by that number.
+\end{proof}
+
+The lemma says that although $f_s$ is not monotone along the random chain, its expected total decrease over a stretch of lengths near the middle is small. The bound can be an equality, for instance in the smallest cases.
+
+\subsection{A running total}
+Fix an antichain $\anti\subseteq\mathcal Q$ and let $\hit_s$ be the event $\tau_s\in\anti$. Since the $\tau_s$ form a chain, these events are disjoint. Put
+\[
+ g_s=\binom ns\Big/B\quad(0\le s\le n),\qquad g_{n+1}=0 .
+\]
+The number of members of $\anti$ of length $s$ is $\binom ns\E[f_s\ind_{\hit_s}]$, so $|\anti|/B=\sum_sg_s\E[f_s\ind_{\hit_s}]$. The $g_s$ are nondecreasing for $s\le m$ and nonincreasing for $s\ge m$, and $g_m=1$. Collect all contributions from lengths up to $m$ at $m$:
+\[
+ x_m=\sum_{j\le m}g_j\E[f_j\ind_{\hit_j}],\qquad x_s=\E[f_s\ind_{\hit_s}]\ (s>m),\qquad X_s=\sum_{j=m}^sx_j .
+\]
+Then $0\le X_s\le1$, and summation by parts gives
+\begin{equation}\label{payment}
+ \frac{|\anti|}B=\sum_{s=m}^ng_sx_s=\sum_{s=m}^n(g_s-g_{s+1})X_s .
+\end{equation}
+
+\begin{lemma}\label{clip}
+Put $\Gamma_s=\sum_{j=1}^mg_{j-1}\Delta_j+\sum_{j=m+1}^s\Delta_j$ and $y_s=\min(1,\lambda/g_s)$ for $m\le s\le n$. Then
+\[
+ X_s\le\rho_s+\Gamma_s\le y_s+\Gamma_s ,\qquad
+ \sum_{s=m}^n(g_s-g_{s+1})\Gamma_s\le\eps_n .
+\]
+\end{lemma}
+\begin{proof}
+Let $\Psi_s=g_jf_j$ if $\hit_j$ occurs for some $j\le m$, let $\Psi_s=f_j$ if $\hit_j$ occurs for some $j$ with $m<j\le s$, and let $\Psi_s=0$ otherwise. Then $X_s=\E\Psi_s$. We claim that for every ordering of the positions
+\begin{equation}\label{pathwise}
+ \Psi_s\le f_s+\sum_{j=1}^mg_{j-1}(f_{j-1}-f_j)_++\sum_{j=m+1}^s(f_{j-1}-f_j)_+ .
+\end{equation}
+Without a hit the left side is $0$. For a hit at $j>m$, write $f_j$ as $f_s$ plus the sum of the differences from $j$ to $s$ and drop the negative ones. For a hit at $j\le m$, do the same up to $m$. The factor $g_j$ is at most each later $g_{i-1}$ with $j<i\le m$, and $g_jf_m\le f_m$. Then continue from $m$ to $s$. This proves \eqref{pathwise}, and taking expectations gives $X_s\le\rho_s+\Gamma_s$. Also $\rho_s\le1$ and $\rho_s=R_s/(g_sB)\le\lambda/g_s$.
+
+For the last claim, exchange the order of summation and use $g_m=1$:
+\[
+ \sum_{s=m}^n(g_s-g_{s+1})\Gamma_s=\sum_{j=1}^mg_{j-1}\Delta_j+\sum_{j=m+1}^ng_j\Delta_j .
+\]
+In the first sum use $\Delta_j\le1/j$ and $\frac1j\binom n{j-1}=\frac1{n+1}\binom{n+1}j$. Since $m<(n+1)/2$, the sum of $\binom{n+1}j$ over $1\le j\le m$ is at most $2^n$. In the second sum use $1/j\le2/(n+1)$ for $j\ge m+1$ and $\sum_{j>m}\binom nj\le2^{n-1}$. Each sum is at most $2^n/((n+1)B)=\eps_n/2$.
+\end{proof}
+
+\subsection{Optimising}
+\begin{proof}[Proof of Theorem~\ref{upper}]
+\emph{All lengths allowed.} By \eqref{payment} and Lemma~\ref{clip},
+\[
+ \frac{|\anti|}B\le\eps_n+\sum_{s=m}^n(g_s-g_{s+1})\min(1,\lambda/g_s)
+ \le\eps_n+\int_0^1\min(1,\lambda/u)\,du=\eps_n+\lambda(1+\log(1/\lambda)).
+\]
+The integrand is nonincreasing, and each summand uses its value at the right end of $[g_{s+1},g_s]$.
+
+\emph{At most $r$ lengths.} Define a clipped total by $Y_{m-1}=0$ and $Y_s=\min(Y_{s-1}+x_s,\,y_s)$ for $s\ge m$. Since $y_s$ is nondecreasing in $s$, so is $Y_s$, and $Y_s>Y_{s-1}$ only if $x_s>0$. From $X_s-Y_s=\max(X_{s-1}-Y_{s-1},\,X_s-y_s)$ and induction,
+\begin{equation}\label{clipped}
+ 0\le X_s-Y_s=\max_{m\le i\le s}(X_i-y_i)_+\le\Gamma_s ,
+\end{equation}
+because $\Gamma_i$ is nondecreasing in $i$. So replacing $X_s$ by $Y_s$ in \eqref{payment} costs at most $\eps_n$, by Lemma~\ref{clip}.
+
+If $\anti$ uses at most $r$ lengths, then at most $r$ of the $x_s$ are positive, and $Y_s$ takes $k\le r$ different positive values $\theta_1<\dots<\theta_k\le1$. Put $\theta_0=0$. When $Y$ jumps to $\theta_i$ at the length $s$ we have $\theta_i\le y_s\le\lambda/g_s$, so $g_s\le\min(1,\lambda/\theta_i)$. Summation by parts now gives
+\begin{equation}\label{partition}
+ \frac{|\anti|}B\le\eps_n+\sum_{i=1}^k(\theta_i-\theta_{i-1})\min(1,\lambda/\theta_i).
+\end{equation}
+It remains to bound the sum in \eqref{partition}, which is the total area of $k$ rectangles under the curve $\min(1,\lambda/u)$ (Figure~\ref{fig:rect}). If $\theta_k\le\lambda$ it is at most $\lambda$. Otherwise merge all $\theta_i\le\lambda$ into the largest of them, which does not change the sum. If now $\theta_1<\lambda$, raise $\theta_1$ to $\lambda$. This changes the sum by $(\lambda-\theta_1)(1-\lambda/\theta_2)\ge0$. So we may assume $\theta_1\ge\lambda$. Then the sum equals
+\begin{equation}\label{amgm}
+ \lambda+\lambda\sum_{i=2}^k\Bigl(1-\frac{\theta_{i-1}}{\theta_i}\Bigr)
+ \le\lambda\bigl[1+(k-1)(1-\lambda^{1/(k-1)})\bigr]\qquad(k\ge2)
+\end{equation}
+by the inequality between the arithmetic and geometric means, because the $k-1$ ratios have product $\theta_1/\theta_k\ge\lambda$. For $k=1$ the sum is at most $\lambda$. For $x>0$ and $c=\log(1/\lambda)/x$ the derivative of $x(1-\lambda^{1/x})$ is $1-\e^{-c}(1+c)\ge0$, so the right side of \eqref{amgm} does not decrease when $k$ is replaced by $r$.
+
+\emph{The consequences.} With $x=r-1$, the function $\lambda x(1-\lambda^{1/x})$ is largest where $\lambda^{1/x}=x/(x+1)$, that is $\lambda=(1-1/r)^{r-1}$, and its value there is $(1-1/r)^r$. The function $\lambda\log(1/\lambda)$ is largest at $\lambda=1/\e$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=.96\linewidth]{figures/rectangles.pdf}
+\caption{The sum in \eqref{partition} at its best, for $\lambda=1/\e$. Each length adds one rectangle under the curve $\min(1,\lambda/u)$. The area bounds $|\anti|/B_n$ up to $\eps_n$. The best level alone gives $\lambda\approx0.3679$.}\label{fig:rect}
+\end{figure}
+
+\begin{remark}[The Boolean lattice, where all this is easy]\label{boolean}
+Replace patterns by \emph{subsets} of $[n]$, and $\mathcal Q$ by an upward closed family of subsets. Every set then occurs once, so $f_s$ is the indicator of $S_s\in\mathcal Q$, it never decreases along the chain, and the proof above works with $\Gamma_s=0$ and $\eps_n=0$. This is the classical random-chain argument of Lubell, Yamamoto and Meshalkin. The constants are also approached there, by an immediate construction: fix $\ell$ elements of $[n]$, choose a threshold $t_A$ for each set $A$ of them with $t_A\ge t_{A'}$ whenever $A\subseteq A'$, and let $\mathcal Q$ consist of all $S$ with $|S|\ge t_{S\cap[\ell]}$. The argument in Section~\ref{sec:profiles} then applies directly. We have not found this toy case written down, and would not be surprised if it were folklore. Nothing about it should be counted as new. What we believe to be new is Lemma~\ref{drop}, which handles repeated occurrences, and the construction of permutations that imitate the family just described.
+\end{remark}
+
+\section{What near-equality forces}\label{sec:near}
+We measure lengths on the natural scale around the middle:
+\begin{equation}\label{vs}
+ v_s=\frac{2s-n}{\sqrt n},\qquad g(v)=\e^{-v^2/2}.
+\end{equation}
+By Stirling's formula $g_s=g(v_s)+o(1)$, uniformly while $v_s$ stays bounded. Since $g_s$ is monotone on each side of the middle, it is uniformly small when $|v_s|$ is large. In particular, if $g_s\to c>0$ along a sequence with $s\ge m$, then $v_s\to\sqrt{2\log(1/c)}$. Below, $\mathcal Q_n=[\sigma_n,\pi_n]$ is a sequence of intervals with $|\pi_n|=n\to\infty$, or more generally a sequence of families as in Remark~\ref{upclosed}.
+
+\begin{theorem}[All lengths allowed]\label{rigid}
+Suppose $\lambda_n\to\lambda\in(0,1)$ and antichains $\anti_n\subseteq\mathcal Q_n$ satisfy $|\anti_n|/B_n\to\lambda(1+\log(1/\lambda))$. Then, with probability tending to one, the random chain hits a member of $\anti_n$ that has only one occurrence in the top permutation. The standardised length $v_s$ of the hit converges in distribution to the law with distribution function
+\[
+ F_\lambda(v)=0\ (v<0),\qquad F_\lambda(v)=\min(1,\lambda\e^{v^2/2})\ (v\ge0).
+\]
+Moreover, uniformly for $v_s$ in any fixed compact subset of $(0,\infty)$,
+\[
+ \E\bigl|f_s-\ind\{\text{hit by }s\}\bigr|=o(1),\qquad
+ R_s/B_n=\min\bigl(\lambda,g(v_s)\bigr)+o(1).
+\]
+\end{theorem}
+\begin{proof}
+Both $\sum(g_s-g_{s+1})Y_s+\eps_n\ge|\anti_n|/B_n$ and $\sum(g_s-g_{s+1})y_s\le\lambda_n(1+\log(1/\lambda_n))$ hold by Section~\ref{sec:upper}. Hence $\sum_{s\ge m}(g_s-g_{s+1})(y_s-Y_s)\to0$, and all terms are nonnegative. Now $y_s=F_\lambda(v_s)+o(1)$ on compact subsets of $(0,\infty)$. Suppose $Y_s\le F_\lambda(v)-2\eta$ along a sequence with $v_s\to v>0$ and a fixed $\eta>0$. Since $Y$ is nondecreasing and $F_\lambda$ is continuous on $(0,\infty)$, a shortfall of at least $\eta$ would then persist on a fixed interval to the left of $v$, and the weights $g_s-g_{s+1}$ on that interval have a positive limiting sum. This is a contradiction. So $Y_s=F_\lambda(v_s)+o(1)$ uniformly on compact subsets.
+
+There $\Gamma_s\le\eps_n/2+(s-m)/(m+1)=O(n^{-1/2})$, by the proof of Lemma~\ref{clip}. So $X_s=F_\lambda(v_s)+o(1)$ by \eqref{clipped}. Take $v_s\to v>\sqrt{2\log(1/\lambda)}$. Then $\E\Psi_s=X_s\to1$ while $\Psi_s\le1$. But $\Psi_s=0$ if there is no hit by $s$. If the pattern hit occurs more than once, then $\Psi_s\le\frac12$. If the hit is at a length with $v_j\le-\eta$, then $\Psi_s\le g(\eta)+o(1)<1$. So each of these events has probability tending to zero.
+
+For $m\le u\le s$ the difference $\ind\{\text{hit by }u\}-\Psi_u$ is nonnegative and at most the same difference at $s$, whose expectation tends to zero. Hence $\Prb(\text{hit by }u)=F_\lambda(v_u)+o(1)$ on compact subsets of $(0,\infty)$, where $v$ was arbitrary. With the previous paragraph this gives the convergence in distribution.
+
+Finally $X_u\le\rho_u+\Gamma_u$ and $\rho_u\le y_u$ give $\rho_u=F_\lambda(v_u)+o(1)$, and $R_u/B_n=g_u\rho_u$. By \eqref{pathwise}, $\E(\Psi_u-f_u)_+\le\Gamma_u$. So $\E|\Psi_u-f_u|=2\E(\Psi_u-f_u)_++\rho_u-X_u=o(1)$.
+\end{proof}
+
+The limiting law of the hit has mass $\lambda$ at $0$. Convergence in distribution does not force hits at \emph{exactly} the middle length. The second display says that all levels with $0<v_s<\sqrt{2\log(1/\lambda)}$ have asymptotically the largest size, and beyond that point almost every position set gives a member of $\mathcal Q_n$ that occurs once.
+
+\begin{theorem}[A fixed number of lengths]\label{finitely}
+Fix $r\ge2$. Suppose $\lambda_n\to\lambda\in(0,1)$, and antichains $\anti_n\subseteq\mathcal Q_n$ use at most $r$ lengths and satisfy $|\anti_n|/B_n\to\lambda[1+(r-1)(1-\lambda^{1/(r-1)})]$. Then eventually exactly $r$ lengths occur. In increasing order their standardised values converge to
+\[
+ u_i=\sqrt{2\log(\theta_i^*/\lambda)},\qquad \theta_i^*=\lambda^{(r-i)/(r-1)}\qquad(1\le i\le r).
+\]
+The chance that the random chain hits a member of the $i$th length tends to $\theta_i^*-\theta_{i-1}^*$, with $\theta_0^*=0$. The chance that it hits a member with more than one occurrence tends to zero.
+\end{theorem}
+\begin{proof}
+Pass to a subsequence along which the jump heights $\theta_i$ in \eqref{partition} converge, padding with repeated values if there are fewer than $r$. The sum is continuous in the heights. The maximum over $k$ heights, $\lambda[1+(k-1)(1-\lambda^{1/(k-1)})]$ for $k\ge2$ and $\lambda$ for $k=1$, is strictly increasing in $k$, by the derivative computed after \eqref{amgm}. So the limit has $r$ distinct positive heights. Two heights at most $\lambda$ could be merged without loss, which is impossible for the same reason. A single height $\theta_1<\lambda<\theta_2$ could be raised to $\lambda$ with a strict gain. So $\theta_1\ge\lambda$, and equality in \eqref{amgm} forces $\theta_1=\lambda$, $\theta_r=1$ and equal ratios, that is $\theta_i=\theta_i^*$.
+
+In particular $Y_n\to1$. Since $Y_n\le X_n=\E\Psi_n\le1$ and $\Psi_n\le\frac12$ for a repeated pattern, the last claim follows, and the chain hits with probability tending to one. There are $r$ jumps and at most $r$ lengths, so eventually each jump comes from exactly one length. The differences between hitting probability, $x_s$ and jump size are nonnegative and add up to at most $1-Y_n\to0$. This gives the hitting probabilities.
+
+Equality in the limit also forces $g_s\to\lambda/\theta_i^*$ at the $i$th jump. For $i\ge2$ this gives $v_s\to u_i$, since $s\ge m$. For $i=1$ it gives $g_s\to1$. If the first length used is $j<m$, its contribution $x_m=g_j\E[f_j\ind_{\hit_j}]$ and $\Prb(\hit_j)$ both tend to $\lambda>0$, so $g_j\to1$. In both cases the standardised length tends to $0=u_1$. The argument applies to every subsequence.
+\end{proof}
+
+\section{Profiles, and reduction to a menu of thresholds}\label{sec:profiles}
+From here on we work towards the lower half. Recall \eqref{rho}, \eqref{vs} and $g_s=g(v_s)+o(1)$.
+
+\subsection{All central profiles}
+A \emph{profile} is a nondecreasing right-continuous function $F:\R\to[0,1]$. No condition at $\pm\infty$ is imposed. A sequence of intervals with $n\to\infty$ \emph{has profile} $F$ if $\rho_{s(n)}\to F(v)$ whenever $v_{s(n)}\to v$ and $F$ is continuous at $v$. For $r\ge1$ put
+\begin{align}
+ U_r(F)&=\sup_{0\le u_1<\dots<u_r}\Bigl[g(u_1)F(u_1)+\sum_{i=2}^rg(u_i)\bigl(F(u_i)-F(u_{i-1})\bigr)\Bigr],\label{pay}\\
+ U(F)&=\int_0^\infty vg(v)F(v)\,dv .\label{full}
+\end{align}
+With $g(u_{r+1}):=0$ the bracket in \eqref{pay} equals $\sum_iF(u_i)(g(u_i)-g(u_{i+1}))$. This is a lower sum for the integral \eqref{full}, because $vg(v)=-g'(v)$. Refining the points and letting the last one tend to infinity shows
+\begin{equation}\label{UrU}
+ U_r(F)\le U(F),\qquad U_r(F)\to U(F)\quad(r\to\infty).
+\end{equation}
+
+\begin{theorem}[All central profiles occur]\label{all}
+Every sequence of intervals with $n\to\infty$ has a subsequence with a profile. For any sequence with profile $F$,
+\[
+ R/B_n\to U_1(F),\qquad\limsup\wdth_r/B_n\le U_r(F),\qquad\limsup\wdth/B_n\le U(F).
+\]
+Conversely, for every profile $F$ there is a sequence of intervals with this profile, one for every sufficiently large top length $n$, along which $\wdth_r/B_n\to U_r(F)$ for every fixed $r$ and $\wdth/B_n\to U(F)$.
+\end{theorem}
+
+\begin{proof}[Proof of everything except the converse]
+Lemma~\ref{drop} gives $\rho_i\le\rho_j+\sum_{i<k\le j}1/k$ for $i\le j$. So $\rho_i\le\rho_j+O(n^{-1/2})$ for $i\le j$ in any fixed bounded window of standardised lengths. Choose a subsequence along which $\rho$ converges at the lengths nearest to every rational standardised coordinate. The limits are nondecreasing on the rationals. Let $F(v)$ be the infimum of the limits at rationals greater than $v$. Squeezing between nearby rationals shows that the subsequence has profile $F$. Comparing with continuity points to the right shows
+\begin{equation}\label{limsuprho}
+ \limsup\rho_{s(n)}\le F(v)\quad\text{whenever }v_{s(n)}\to v ,
+\end{equation}
+also at discontinuities.
+
+\emph{Largest level.} Let $s$ attain $R$, and pass to a subsequence with $v_s\to v\in[-\infty,\infty]$. If $v=\pm\infty$ then $g_s\to0$. If $v\ge0$, then \eqref{limsuprho} bounds the limit by $g(v)F(v)$. If $v<0$ it is at most $F(v)\le g(0)F(0)$. So $\limsup R/B_n\le U_1(F)$. For the reverse take a level at a continuity point slightly to the right of any given $u_1\ge0$ and use right-continuity.
+
+\emph{At most $r$ lengths.} By Lemma~\ref{clip}, $X_s\le\rho_s+\Gamma_s$ with $\Gamma_s=O(n^{-1/2})$ while $v_s$ is bounded. Let $\anti$ use at most $r$ lengths. After collecting the lengths up to $m$ at $m$, pass to a subsequence along which the at most $r$ standardised lengths converge in $[0,\infty]$ and the masses $x_s$ converge. Lengths tending to $\infty$ contribute nothing in the limit. Combine lengths with a common limit. This leaves points $0\le u_1<\dots<u_k$ with $k\le r$, where the limiting running total at $u_i$ is at most $F(u_i)$ by \eqref{limsuprho}. Summation by parts against the decreasing weights $g(u_i)$ bounds the limit of $|\anti|/B_n$ by the bracket in \eqref{pay} for these $k$ points. Inserting a further point $u$ between $u_i$ and $u_{i+1}$ changes the bracket by $(F(u)-F(u_i))(g(u)-g(u_{i+1}))\ge0$, and similarly at the end. So $U_r(F)$ is an upper bound.
+
+\emph{All lengths.} Use $|\anti|/B_n=\sum_{s\ge m}(g_s-g_{s+1})X_s$. Cut the positive half-line at finitely many continuity points of $F$, and bound $X_s$ on each piece by the limit of $\rho$ at its right end. On the last, unbounded piece bound $X_s$ by $1$. The weights on a piece $(c,c']$ have limiting sum $g(c)-g(c')$. Refining the cuts gives $U(F)$.
+\end{proof}
+
+\subsection{The lemma that has to be constructed}
+Sample a set of positions by tossing a fair coin for each. Single out $\ell$ \emph{distinguished} positions. The selected ones among them form a random set $A\subseteq[\ell]$, which we call the \emph{word} of the sample. For each $A$ prescribe a threshold $t_A\in\R$ so that
+\begin{equation}\label{monotone}
+ A\subseteq A'\ \Longrightarrow\ t_A\ge t_{A'} .
+\end{equation}
+
+\begin{lemma}[Menu of thresholds]\label{menu}
+Let $\ell\ge0$, let $(t_A)_{A\subseteq[\ell]}$ satisfy \eqref{monotone}, and let $0<\delta<1$. For every sufficiently large $n$ there are an interval $[\sigma,\pi]$ with $|\pi|=n$, a choice of $\ell$ distinguished positions of $\pi$, and a family $\Good$ of \emph{good} position sets, such that the following hold.
+\begin{enumerate}[label=(\alph*),topsep=3pt,itemsep=2pt]
+\item At most $\delta B_n$ position sets are not good.
+\item Two different good sets have different patterns.
+\item If $S,S'$ are good with words $A,A'$, and the pattern of $S$ is contained in the pattern of $S'$, then $A\subseteq A'$.
+\item For a uniformly random set of $s$ positions, conditioned on its word being $A$, the probability that its pattern contains $\sigma$ is at most $\delta$ if $v_s\le t_A-\delta$, and at least $1-\delta$ if $v_s\ge t_A+\delta$. (Conditions that no $s$-set satisfies are ignored.)
+\end{enumerate}
+The starting value of $n$ depends on $\ell$, the $t_A$ and $\delta$. Moreover $|\sigma|=\Theta(\sqrt n)$ for fixed $\ell$, $(t_A)$, $\delta$.
+\end{lemma}
+
+The proof occupies Sections~\ref{sec:graph}--\ref{sec:assembly}. In words: a random set contains $\sigma$ once its length passes a sharp threshold, the threshold depends on $\ell$ coin tosses, and the outcome of those tosses can only go up under containment. For subsets of $[n]$ such a family is the one in Remark~\ref{boolean}.
+
+\begin{proof}[Proof of the converse in Theorem~\ref{all}, given Lemma~\ref{menu}]
+\emph{The sequence.} For $k\ge1$ let $F_k$ be the distribution function of $2^k$ equally likely thresholds chosen as follows. At each multiple of $1/k$ in $[-k,k]$ let $F_k$ be $F$ rounded down to a multiple of $2^{-k}$, let $F_k$ be constant in between, and put any leftover mass at $k+1$. Then $F_k\to F$ at every continuity point of $F$. List the $2^k$ thresholds in decreasing order and assign them to the subsets of $[k]$ in increasing binary order. If $A\subseteq A'$ then $A$ comes no later than $A'$, so \eqref{monotone} holds. Let $\delta_k\downarrow0$. For fixed $k$, the word of a uniform $s$-set tends to the uniform distribution on subsets of $[k]$ as $n\to\infty$, uniformly for $|v_s|\le k$. So there are $n_1<n_2<\cdots$ such that for all $n\ge n_k$ Lemma~\ref{menu} applies to the $k$th menu with accuracy $\delta_k$, and the word has total variation distance at most $\delta_k$ from uniform when $|v_s|\le k$. For $n_k\le n<n_{k+1}$ use the $k$th menu.
+
+\emph{Its profile.} Let $\rho'_s$ be the proportion of $s$-sets whose pattern contains $\sigma$. By (d), $F_k(v_s-\delta_k)-2\delta_k\le\rho'_s\le F_k(v_s+\delta_k)+2\delta_k$ for $|v_s|\le k$. Passing from sets to distinct patterns can only lower the proportion, and by (a) and (b) it lowers it by at most $\delta_kB_n/\binom ns=\delta_k/g_s$. For bounded $v_s$ this tends to $0$. So $\rho_{s(n)}\to F(v)$ whenever $v_{s(n)}\to v$ and $F$ is continuous at $v$.
+
+\emph{Large antichains.} Fix $0\le u_1<\dots<u_r$ and $\eta>0$. Choose continuity points $c_i>u_i$ of $F$, close to $u_i$, with $c_1<\dots<c_r$, and put $c_0=-\infty$. Put a word $A$ in group $i$ if $c_{i-1}<t_A\le c_i$. Let $s_i$ be the length whose standardised value is nearest to $c_i+\eta$. For large $n$ these lengths increase strictly. For each $i$ take the patterns of all good sets of size $s_i$ whose word is in group $i$ and whose pattern contains $\sigma$. The union is an antichain. Indeed, suppose a pattern from group $i$ is contained in one from group $i'>i$. By (c) their words satisfy $A\subseteq A'$, so $t_A\ge t_{A'}>c_{i'-1}\ge c_i\ge t_A$, a contradiction. Containment the other way is impossible by length.
+
+By (a), (b) and (d), the members of length $s_i$ number at least $\binom n{s_i}\bigl(F(c_i)-F(c_{i-1})-o(1)\bigr)$, where $F(c_0)$ is read as $0$, because $c_i+\eta$ exceeds every threshold in group $i$ by at least $\eta$, which is eventually more than $\delta_k$ and the rounding of $s_i$ together. Hence $\liminf\wdth_r/B_n\ge\sum_ig(c_i+\eta)(F(c_i)-F(c_{i-1}))$. Let $\eta\to0$ and then $c_i\downarrow u_i$, and take the supremum over the $u_i$. This gives $\liminf\wdth_r/B_n\ge U_r(F)$. The sequence of intervals did not depend on $r$ or on the points. So the bound holds for all $r$ along one sequence, and with \eqref{UrU} also $\liminf\wdth/B_n\ge U(F)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}, given Theorem~\ref{all}]
+Apply the converse to the profile $F_\lambda$ of Theorem~\ref{rigid} (Figure~\ref{fig:shape}). Then $g(v)F_\lambda(v)=\min(g(v),\lambda)$ for $v\ge0$, so $U_1(F_\lambda)=\lambda$ and $R/B_n\to\lambda$. Substituting $y=g(v)$ gives $U(F_\lambda)=\int_0^1\min(1,\lambda/y)\,dy=\lambda(1+\log(1/\lambda))$. For $r\ge2$ take the points $u_i$ of Theorem~\ref{finitely}. There $F_\lambda(u_i)=\theta_i^*$ and $g(u_i)=\lambda/\theta_i^*$, so the bracket in \eqref{pay} is $\lambda[1+(r-1)(1-\lambda^{1/(r-1)})]$. This is a lower bound for the limit of $\wdth_r/B_n$. Theorem~\ref{upper} is the matching upper bound.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/profile.pdf}
+\caption{The profile $F_\lambda$ for $\lambda=1/\e$, which gives the largest gain. The fraction of position sets that qualify rises just fast enough to keep the level sizes flat from the middle to $v=\sqrt2$. These are limiting quantities, not data.}\label{fig:shape}
+\end{figure}
+
+It remains to prove Lemma~\ref{menu}. The idea is this. The pattern $\sigma$ will ask whether a system of choices can be made consistently. A random subset of the top supplies random entries in the tables that describe the choices. Whether a consistent system exists has a very sharp threshold in the number of entries present, and one vertex of the system is used to shift that threshold according to the distinguished positions.
+
+\section{A random constraint problem}\label{sec:graph}
+
+\subsection{Set-up}
+Let $D=2^\kappa+1$ and $d=2\kappa$, where the integer $\kappa$ tends to infinity. Let $h=dh'$ with $h'\ge1$ an integer. The graph is a $d$-regular bipartite graph with $h$ \emph{left} and $h$ \emph{right} vertices, each side linearly ordered. It has $hd$ edges. We write $ij$ for the edge from the left vertex $i$ to the right vertex $j$. Put
+\[
+ \alpha=hd/D^2 ,\qquad N=hdD^2=\alpha D^4 .
+\]
+\emph{Throughout Sections~\ref{sec:graph} and~\ref{sec:sharp}, $\alpha$ lies in a fixed compact subset of $(0,\infty)$.} Constants in $O(\cdot)$, and the constants $C_1,C_2,\dots$, may depend on that compact set. In particular $h=\alpha D^2/d$, so $h/D\to\infty$.
+
+Each vertex $v$ has a set of $D_v$ \emph{available} labels in $[D]$. We assume $D_v\in\{D-1,D\}$, except at one right vertex $\hub$, the \emph{hub}, where we only assume $D_{\hub}\ge c_0D$ for a fixed $c_0>0$. For each edge $ij$ there are $D^2$ \emph{sites} $(ij;a,b)$ with $a,b\in[D]$, so there are $N$ sites in all. Each site is \emph{open} with probability $p$, independently. An \emph{assignment} $\omega$ gives each vertex an available label. It is a \emph{solution} if the site $(ij;\omega_i,\omega_j)$ is open for every edge $ij$. We always assume
+\begin{equation}\label{prange}
+ p=\tfrac12+O(D^{-2}),\qquad q:=p^d ,\qquad\text{hence } q\sim D^{-2} ,
+\end{equation}
+since $2^{-d}=(D-1)^{-2}$ and $(1+O(D^{-2}))^d\to1$.
+
+\paragraph{The random graph.} Split each side into $d$ classes of $h'$ vertices. Between each left class and each right class put a uniformly random perfect matching, with all $d^2$ matchings independent. The result is simple and $d$-regular. We write $\E_G$ for the expectation over this graph and $\E_p$ for the expectation over the sites when the graph is fixed.
+
+\begin{lemma}[Long chains of edges]\label{chain}
+A \emph{chain} is a sequence of distinct edges whose left ends and right ends both weakly increase. If $C$ is large enough in terms of the upper bound on $\alpha$, then with probability $1-o(1)$ the graph has no chain of $\lceil CD\rceil$ edges.
+\end{lemma}
+\begin{proof}
+Let $k=\lceil CD\rceil$. There are at most $\binom{h+k}k^2$ pairs of weakly increasing sequences of $k$ left and $k$ right vertices. If $j$ given distinct edges between two classes form a partial matching, they are all present with probability $1/(h'(h'-1)\cdots(h'-j+1))\le(\e/h')^j$, because the $j$ largest factors of $h'!$ have geometric mean at least $(h'!)^{1/h'}\ge h'/\e$. Otherwise that probability is $0$. So the expected number of chains is at most
+\[
+ \binom{h+k}k^2\Bigl(\frac\e{h'}\Bigr)^k\le\Bigl(\frac{\e^3(h+k)^2}{h'k^2}\Bigr)^k ,
+\]
+and the base tends to $\e^3\alpha/C^2$ (uniformly), because $k/h\to0$ and $h^2/(h'D^2)=\alpha$. Choose $C^2>2\e^3\alpha$ throughout the range.
+\end{proof}
+
+\begin{lemma}[Edges inside a random set]\label{edges}
+Let $\mathcal W$ be a fixed set of $s_1$ left and $s_2$ right vertices, and let $e(\mathcal W)$ be the number of graph edges with both ends in it. For $y\ge1$,
+\begin{equation}\label{mgf}
+ \E_Gy^{e(\mathcal W)}\le\Bigl(1+\frac{(y-1)s_2}h\Bigr)^{ds_1}\le\exp\Bigl(\frac{(y-1)\,d\,s_1s_2}h\Bigr).
+\end{equation}
+The first bound also holds with $s_1,s_2$ exchanged. If moreover $s_1+s_2\le h$, then for large $D$
+\begin{equation}\label{coarse}
+ \E_Gp^{-e(\mathcal W)}\le q^{-.485(s_1+s_2)} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Consider one matching, with $x$ marked left and $x'$ marked right ends, and let $Y$ count its edges with both ends marked. Then $\E\binom Yk=\binom xk\frac{x'(x'-1)\cdots(x'-k+1)}{h'(h'-1)\cdots(h'-k+1)}\le\binom xk(x'/h')^k$. Expanding $y^Y=(1+(y-1))^Y$ gives $\E y^Y\le(1+(y-1)x'/h')^x$. Multiply over the $d$ right classes for a fixed left class and use the inequality between the arithmetic and geometric means on the $d$ bases. The average of $x'/h'$ over right classes is $s_2/h$. Then multiply over left classes.
+
+For \eqref{coarse} we may assume $s_1\le s_2$, by symmetry, and use \eqref{mgf} with $y=1/p$. If $s_2\le.9h$, then $1+(1/p-1)s_2/h\le1.9+o(1)$, and $\log1.9/\log2<.93$. So, since $p\to\frac12$, for large $D$ the bound is at most $p^{-.97ds_1}=q^{-.97s_1}$, and $s_1\le(s_1+s_2)/2$. If $s_2>.9h$, then $s_1<.1h<s_2/9$, and $e(\mathcal W)\le ds_1$ gives the bound $q^{-s_1}$ with $s_1<(s_1+s_2)/10$.
+\end{proof}
+
+\begin{remark}[How large $n$ must be]\label{size}
+The exponent $.485$ is the reason for the number $10^{373}$. It enters below through factors $dD^{-.03}$, where $.03=2(1-.485)-1$. With $d=2\kappa$ and $D\approx2^\kappa$, such a factor drops below $1$ only at $\kappa=310$. Later $n$ will be at least $D^4$, which is then about $10^{373}$. This ignores every constant, and the constant $K$ of Section~\ref{sec:assembly} makes the true requirement far larger. On the other hand the number is an artefact of the way \eqref{coarse} is written. Splitting at $s_2=.64h$ instead of $.9h$ gives $.365$ in place of $.485$, and the corresponding number is about $10^{24}$. We keep the cruder version because nothing depends on it.
+\end{remark}
+
+\subsection{Counting only solutions that cannot be improved}
+The number of solutions fluctuates too much to be useful, because solutions come in clusters. We count selected ones. Order the vertices with all left ones before all right ones. Call a solution \emph{canonical} if neither of the following moves turns it into another solution:
+\begin{itemize}[topsep=2pt,itemsep=1pt]
+\item a \emph{single change}: replace the label of one vertex by a smaller available label;
+\item a \emph{double change}: on one edge $ij$, replace the left label by a smaller available one and the right label by any other available one.
+\end{itemize}
+Each move makes the assignment lexicographically smaller. So if there is any solution, the lexicographically least one is canonical. Let $Z$ be the number of canonical solutions. Then $Z>0$ exactly when a solution exists. Define
+\begin{equation}\label{M}
+ M_1=\prod_v\frac{1-(1-q)^{D_v}}{\sqrt q},\qquad M=M_1\e^{-3\alpha/8}.
+\end{equation}
+
+\begin{lemma}[Moments]\label{moments}
+Fix $c_0>0$, a bound on $D^2|p-\frac12|$, and compact subsets of $(0,\infty)$ containing $\alpha$ and $M$. As $D\to\infty$, uniformly in these parameters and in the label sets,
+\[
+ \E_pZ=M+o(1)\ \text{ uniformly in the graph},\qquad
+ \E_G\E_pZ^2\le M+M^2\e^\alpha+o(1).
+\]
+\end{lemma}
+
+The rest of this section proves Lemma~\ref{moments}. The factor $\e^\alpha$ is not an artefact. It reflects the fluctuation of the total number of open sites, and Section~\ref{sec:sharp} removes it.
+
+\paragraph{An elementary Poisson bound.} Let $E_1,E_2,\dots$ be finitely many events defined by independent variables. Write $i\sim j$ if $E_i$ and $E_j$ use a common variable, and $p_i=\Prb(E_i)$. Then
+\begin{equation}\label{poisson}
+ \Bigl|\Prb(\text{no }E_i\text{ occurs})-\prod_i(1-p_i)\Bigr|\le\sum_i\sum_{j<i,\,j\sim i}\bigl(\Prb(E_i\cap E_j)+p_ip_j\bigr).
+\end{equation}
+To see this, let $z_i$ be the probability that none of $E_1,\dots,E_i$ occurs. Then $z_i=z_{i-1}-\Prb(E_i\text{ and no earlier event})$. Let $z_i'$ be the probability that no earlier event outside the neighbours of $E_i$ occurs. By independence, $\Prb(E_i\text{ and no earlier event})$ lies between $p_iz_i'-\sum_{j}\Prb(E_i\cap E_j)$ and $p_iz_i'$, and $z_{i-1}$ lies between $z_i'-\sum_jp_j$ and $z_i'$, with sums over earlier neighbours. So $z_i=(1-p_i)z_{i-1}$ up to the inner sum in \eqref{poisson}. Iterate. If the right side of \eqref{poisson} and $\sum p_i^2$ are $o(1)$ and $\sum p_i=\mu=O(1)$, then the probability that no event occurs is $\e^{-\mu}+o(1)$.
+
+\subsection{First moment}\label{first}
+Fix an assignment $\omega$. Let $\dn_v$ and $\up_v$ be the numbers of available labels at $v$ below and above $\omega_v$. For an available label $a\ne\omega_v$ the \emph{line} $(v,a)$ of $\omega$ is the set of $d$ sites that would be used on the edges at $v$ if the label of $v$ were changed to $a$. We call the line \emph{lower} if $a<\omega_v$ and \emph{upper} otherwise. All these lines are disjoint from each other and from the sites used by $\omega$. (On one edge, changes at opposite ends alter different coordinates.) Condition on $\omega$ being a solution, which has probability $p^{hd}=q^h$. No single change works if and only if no lower line is entirely open. This has conditional probability $\prod_v(1-q)^{\dn_v}$. Summing over assignments gives exactly
+\begin{equation}\label{M1}
+ \sum_\omega q^h\prod_v(1-q)^{\dn_v}=q^h\prod_v\frac{1-(1-q)^{D_v}}q=M_1 ,
+\end{equation}
+since there are $2h$ vertices. Let $\nu$ be the probability distribution on assignments proportional to $\prod_v(1-q)^{\dn_v(\omega)}$. Under $\nu$ the labels of different vertices are independent, and since $Dq=O(1/D)$,
+\begin{equation}\label{uniform}
+ \nu(\omega_v=a)=\frac{1+O(1/D)}{D_v}\quad\text{for each available }a .
+\end{equation}
+Note that $\nu$ does not involve the graph.
+
+\step{Double changes.} Condition further on no single change working, that is, on no lower line being entirely open. The lines remain independent. A double change on $ij$ to labels $a,b$ needs the site $(ij;a,b)$, its \emph{bridge}, to be open, and the other $d-1$ sites of each of the lines $(i,a)$ and $(j,b)$. Bridges lie on no line. For a lower line these $d-1$ sites are open with conditional probability $r_-=p^{d-1}(1-p)/(1-q)\sim D^{-2}$, since the remaining site must then be closed. For an upper line it is $r_+=p^{d-1}\sim2D^{-2}$. The conditional expected number of successful double changes is therefore
+\begin{equation}\label{mu}
+ \mu(\omega)=p\sum_{ij}\dn_i\,r_-\bigl(\dn_j\,r_-+\up_j\,r_+\bigr).
+\end{equation}
+Each edge contributes $O(D^{-2})$ and there are $\alpha D^2$ edges, so $\mu(\omega)=O(1)$.
+
+We apply \eqref{poisson} to the events that a given double change succeeds. As independent variables we take each whole line, conditioned as above, and each bridge. (Single sites on a conditioned line are not independent.) There are $O(D^4)$ events, each of probability $O(D^{-4})$. Two different events have different bridges, so they are neighbours only if they share a line. Each has $O(dD)$ neighbours. Let two different events share a line. They cannot share both lines, because then they would be the same change. If they are on the same edge, they involve three different lines, each with $d-1$ prescribed sites open, so both occur with probability $O(D^{-6})$. If they are on different edges, the shared line must be \emph{entirely} open. That is impossible for a lower line, and has probability $q$ for an upper one, so again both occur with probability $O(D^{-6})$. So the right side of \eqref{poisson} is $O(D^4\cdot dD\cdot D^{-6})=O(d/D)$, and $\sum p_i^2=O(D^{-4})$. Hence, uniformly in the graph and in $\omega$,
+\begin{equation}\label{canonprob}
+ \Prb(\omega\text{ canonical}\mid\omega\text{ solution})=\prod_v(1-q)^{\dn_v}\cdot\bigl(\e^{-\mu(\omega)}+o(1)\bigr).
+\end{equation}
+
+\step{The mean.} Under $\nu$ and by \eqref{uniform}, $\dn_v$ and $\up_v$ have mean $(\frac12+o(1))D$ at every vertex except possibly the hub. So every edge except the $d$ edges at the hub contributes
+\[
+ \tfrac12\cdot\tfrac D2\cdot\tfrac1{D^2}\Bigl(\tfrac D2\cdot\tfrac1{D^2}+\tfrac D2\cdot\tfrac2{D^2}\Bigr)(1+o(1))=\frac{3+o(1)}{8D^2}
+\]
+to $\E_\nu\mu$, and the $d$ others contribute $O(d/D^2)$. So $\E_\nu\mu=3\alpha/8+o(1)$. Changing one label changes $\mu$ by $O(d/D^2)$, so $\mu$ has variance $O(h\,d^2/D^4)=O(d/D^2)$, by revealing the labels one at a time. Therefore
+\begin{equation}\label{muconc}
+ \mu(\omega)\to3\alpha/8\ \text{ in }\nu\text{-probability, uniformly in the graph.}
+\end{equation}
+Summing \eqref{canonprob} over $\omega$ with weights $q^h$ gives $\E_pZ=M_1\bigl(\E_\nu\e^{-\mu}+o(1)\bigr)=M+o(1)$, as $M_1$ is bounded. This is the first claim of Lemma~\ref{moments}.
+
+\subsection{Second moment: pairs that differ at few vertices}\label{near}
+Now $\E_pZ^2$ is the sum over ordered pairs $(\omega,\omega')$ of the probability that both are canonical solutions. Let $\diff$ be the set of vertices where $\omega\ne\omega'$ and $\same$ its complement. Since $|\diff|+|\same|=2h$, every pair has $|\diff|\le h$ or $|\same|\le h$. We bound the two kinds separately.
+
+\step{No small components.} Let both be canonical solutions and consider the subgraph induced on $\diff$. \emph{It has no connected component with one or two vertices.} On a component we may replace the labels of $\omega$ by those of $\omega'$, or the reverse, and still have a solution, because all neighbours outside the component have equal labels. If the component is one vertex, one of the two replacements lowers its label, which is a forbidden single change. If it is one edge, one of the two replacements lowers the left label and changes the right one, which is a forbidden double change. This is the reason for forbidding double changes. Without it, components consisting of one edge would contribute a constant factor to the second moment.
+
+\step{The sum to bound.} Pairs with $\diff=\varnothing$ contribute $\E_pZ=M+o(1)$. Fix $\omega$ and a nonempty set $\diff$ with $k=|\diff|\le h$, and condition on $\omega$ being a solution. For $\omega'$ also to be a solution, one new site must be open on each edge that meets $\diff$, and there are $dk-e(\diff)$ such edges. The event that no single change of $\omega$ works is decreasing in the remaining sites, so conditioning on some of them being open does not make it more likely. There are at most $D^k$ choices of $\omega'$ on $\diff$. By \eqref{M1} the pairs with $1\le|\diff|\le h$ contribute at most $M_1$ times
+\begin{equation}\label{nearsum}
+ \Sigma=\sum_{1\le|\diff|\le h}^{*}(Dq)^{|\diff|}p^{-e(\diff)} ,
+\end{equation}
+where the star restricts to sets all of whose components have at least three vertices. We show $\E_G\Sigma=o(1)$.
+
+\step{Fixed $k$.} In any $d$-regular graph the number of $k$-sets with $c$ components is $O_k(h^cd^{k-c})$: choose a root and a spanning tree shape for each component and follow the tree edges. Each term is $O_k(D^{-k})$, because $e(\diff)\le k^2/4$. Since $h=O(D^2/d)$ and $k\ge3c$, the contribution is $O_k(h^cd^{k-c}D^{-k})=O_k((d/D)^{k-2c})=o(1)$.
+
+\step{Larger $k$.} First let $k\le4ph/d$ and put $y=4ph/(dk)\ge1$. The star condition gives $e(\diff)\ge k-c\ge2k/3\ge k/2$. By \eqref{mgf} with $s_1s_2\le k^2/4$,
+\[
+ \E_G\bigl[p^{-e(\diff)}\ind\{e(\diff)\ge k/2\}\bigr]\le y^{-k/2}\E_G(y/p)^{e(\diff)}
+ \le y^{-k/2}\exp\Bigl(\frac{ydk^2}{4ph}\Bigr)=y^{-k/2}\e^k .
+\]
+Multiply by the number $\binom{2h}k\le(2\e h/k)^k$ of sets and by $(Dq)^k$. Since $hd=\alpha D^2$ and $Dq=O(1/D)$, the $k$th term of $\E_G\Sigma$ is at most $(C_1/\sqrt k)^k$. For $4ph/d<k\le h$ use \eqref{coarse} instead. The $k$th term is at most
+\[
+ \Bigl(\frac{2\e h}k\,Dq\cdot q^{-.485}\Bigr)^k\le\bigl(C_2\,d\,D^{-.03}\bigr)^k .
+\]
+These bounds are summable. Given $\eta>0$, the terms beyond a suitable fixed $k_0$ sum to at most $\eta$ for large $D$, and those up to $k_0$ tend to $0$ by the previous step. So $\E_G\Sigma\to0$.
+
+\subsection{Second moment: pairs that agree at few vertices}\label{far}
+This is the delicate part. It must produce the factor $\e^\alpha$ exactly.
+
+\step{Step 0. The probability space and the weight.} Let $k_1$ and $k_2$ be the numbers of left and right vertices in $\same$ and $k=k_1+k_2\le h$. On an edge inside $\same$ both assignments use the same site, and on every other edge they use two different sites. So both are solutions with probability $p^{2hd-e(\same)}$. Put
+\[
+ \Pi(\omega,\omega')=\prod_v(1-q)^{\dn_v(\omega)+\dn_v(\omega')} .
+\]
+By \eqref{M1}, the weights $p^{2hd}\,\Pi(\omega,\omega')$ sum to $M_1^2$, and normalised they are the product measure $\nu\otimes\nu$. Let
+\[
+ \Prb^*=(\text{law of the graph})\otimes\nu\otimes\nu ,
+\]
+the law of a triple $(G,\omega,\omega')$ of independent parts, with expectation $\E^*$. The sites are \emph{not} part of this space. They have been averaged out, and what they leave behind is the quantity
+\[
+ \mathcal C=\mathcal C(G,\omega,\omega')=\frac{\Prb(\omega,\omega'\text{ both canonical}\mid\omega,\omega'\text{ both solutions})}{\Pi(\omega,\omega')},
+\]
+where the probability is over the sites, for fixed $G,\omega,\omega'$. So
+\begin{equation}\label{farsum}
+ \E_G\sum_{|\same|\le h}\Prb(\omega,\omega'\text{ both canonical solutions})
+ =M_1^2\;\E^*\bigl[\ind\{k\le h\}\,p^{-e(\same)}\,\mathcal C\bigr].
+\end{equation}
+Three facts about $\Prb^*$ will be used all the time.
+\begin{enumerate}[label=(\roman*),topsep=2pt,itemsep=1pt]
+\item The set $\same$, and so $k_1$ and $k_2$, depends only on the labels. The graph enters $p^{-e(\same)}$ only through $e(\same)$. So for given labels we may average over the graph with Lemma~\ref{edges}, treating $\same$ as a fixed set.
+\item The events $v\in\same$ are independent for different $v$, with probabilities $\xi_v=\sum_a\nu(\omega_v=a)^2$. By \eqref{uniform}, $\xi_v=(1+o(1))/D$ for $v\ne\hub$ and $\xi_{\hub}=O(1/D)$. In particular $k_1$ and $k_2$ are independent.
+\item Since $h/D\to\infty$, the ratios $k_1/(h/D)$ and $k_2/(h/D)$ tend to $1$ in probability.
+\end{enumerate}
+By (iii) we expect $e(\same)$ to have mean about $d(h/D)^2/h=\alpha$, and the expected value of $p^{-e(\same)}\approx2^{e(\same)}$ to be about $\e^{(1/p-1)\alpha}\approx\e^\alpha$. The problem is that $p^{-e(\same)}$ is exponentially large on rare pairs.
+
+\step{Step 1. A rough bound valid for all pairs.} From the requirement that no single change works, drop some prohibitions so that the rest are independent. In both assignments drop the line $(v,a)$ when $a$ is the label of the \emph{other} assignment at $v$. In $\omega'$ also drop all lines at vertices that have a neighbour in $\same$. At most $4h+Ddk$ lines are dropped.
+
+The remaining lower lines are disjoint and avoid the sites used by $\omega$ and $\omega'$. To check this, look at one edge $ij$. The line $(i,a)$ of $\omega$ uses $(a,\omega_j)$ there, the line $(i,a')$ of $\omega'$ uses $(a',\omega'_j)$, and the lines at $j$ use $(\omega_i,b)$ and $(\omega'_i,b')$. Here $a,a'\notin\{\omega_i,\omega'_i\}$ and $b,b'\notin\{\omega_j,\omega'_j\}$. So a line at $i$ never meets a line at $j$, nor a site used by $\omega$ or $\omega'$. Two lines at $i$ meet on $ij$ only if $a=a'$ and $\omega_j=\omega'_j$, that is, only if $i$ has the neighbour $j$ in $\same$. But then the line of $\omega'$ was dropped.
+
+So the probability that both assignments are canonical, given that both are solutions, is at most $(1-q)$ to the number of remaining lower lines. Hence
+\begin{equation}\label{rough}
+ \mathcal C\le(1-q)^{-4h-Ddk}=\e^{o(1)+\beta k},\qquad \beta:=-Dd\log(1-q)\sim d/D .
+\end{equation}
+Here $hq=O(1/d)$ was used. The factor $\e^{\beta k}$ depends only on the labels. Define the \emph{rough weight}
+\[
+ \mathcal R=p^{-e(\same)}\e^{\beta k} .
+\]
+By \eqref{farsum} and \eqref{rough}, for every event $\mathcal B$ in the space of $\Prb^*$,
+\begin{equation}\label{discard}
+ \text{pairs in }\mathcal B\text{ with }k\le h\text{ contribute at most }M_1^2(1+o(1))\,\E^*\bigl[\mathcal R\,\ind_{\mathcal B}\ind\{k\le h\}\bigr]\text{ to }\E_G\E_pZ^2 .
+\end{equation}
+We may discard $\mathcal B$ once we have shown that this expectation is $o(1)$. Write $\zeta=1/p-1$, so $\zeta\to1$.
+
+\step{Step 2. Many agreements on the right: $k_2>h/(\zeta d)$.} Then $k>h/(2d)$ for large $D$. For a given set $\mathcal W$ of $k$ vertices, $\Prb^*(\same=\mathcal W)\le(\max_v\xi_v)^k$, and $\E_Gp^{-e(\mathcal W)}\le q^{-.485k}$ by \eqref{coarse}. So these pairs contribute to $\E^*\mathcal R$ at most
+\[
+ \sum_{h/(2d)<k\le h}\Bigl(\frac{2\e h}k\,\max_v\xi_v\;\e^\beta q^{-.485}\Bigr)^k\le\sum_{k>h/(2d)}\bigl(C_3\,d\,D^{-.03}\bigr)^k=o(1).
+\]
+
+\step{Step 3. Why there has to be a cut, and what holds below it.} To discard further events we want to use the Cauchy--Schwarz inequality, which needs a bounded second moment. \emph{Without a cut there is none.} For example, there are pairs with $k_1=k_2=\lfloor h/2\rfloor$, and by Jensen's inequality
+\[
+ \E^*\bigl[p^{-2e(\same)}\ind\{k_1=k_2=\lfloor h/2\rfloor\}\bigr]\ge\Prb^*(k_1=k_2=\lfloor h/2\rfloor)\;p^{-2dk_1k_2/h} .
+\]
+because $e(\same)$ has mean $dk_1k_2/h$ over the graph. For even $h$ (the odd case is the same) the right side is $D^{-h}2^{2h}\cdot D^{h}$ up to a factor $\e^{o(h)}$, which tends to infinity. This is why Step 2 used first moments, and only there.
+
+Below the cut, that is for $k_2\le h/(\zeta d)$, average over the graph first. By \eqref{mgf},
+\begin{equation}\label{Y}
+ \E_G\,\mathcal R\le\mathcal Y:=\exp\bigl(\beta(k_1+k_2)+\zeta d\,k_1k_2/h\bigr),
+\end{equation}
+which depends only on $k_1,k_2$. \emph{Claim: $\E^*[\mathcal Y^2\ind\{k_2\le h/(\zeta d)\}]=O(1)$.} We use that $\e^x-1\le8x$ for $0\le x\le3$, so that by fact (ii)
+\begin{equation}\label{expbound}
+ \E^*\e^{xk_i}\le\exp\Bigl((\e^x-1)\sum\xi_v\Bigr)\le\exp(C_4hx/D)\qquad(0\le x\le3,\ i=1,2).
+\end{equation}
+Given $k_2$, the coefficient of $k_1$ in $\log\mathcal Y^2$ is $2\beta+2\zeta dk_2/h$. Below the cut it is at most $2\beta+2\le3$ for large $D$. \emph{This is what the cut is for.} Averaging over $k_1$, which is independent of $k_2$, gives at most
+\[
+ \exp(2C_4h\beta/D)\cdot\exp\bigl((2\beta+2C_4\zeta d/D)k_2\bigr).
+\]
+The new coefficient of $k_2$ is $O(d/D)$. By \eqref{expbound} again, the average over $k_2$ is at most $\exp(O(hd/D^2))$. Since $hd/D^2=\alpha$ and $h\beta/D=O(\alpha)$, everything is $O(1)$. This proves the claim.
+
+\step{Step 4. Too many agreements, below the cut.} Let $\moder$ (``moderate'') be the event $\max(k_1,k_2)\le2h/D$. For large $D$ it lies below the cut. It depends only on the labels, and $\Prb^*(\moder^c)=o(1)$ by fact (iii). So by \eqref{Y}, the Cauchy--Schwarz inequality and the claim,
+\[
+ \E^*\bigl[\mathcal R\,\ind_{\moder^c}\ind\{k_2\le h/(\zeta d)\}\bigr]
+ \le\Prb^*(\moder^c)^{1/2}\,\E^*\bigl[\mathcal Y^2\ind\{k_2\le h/(\zeta d)\}\bigr]^{1/2}=o(1).
+\]
+
+\step{Step 5. Any other rare event.} On $\moder$ we have $\beta k\le4\beta h/D=O(1)$. By \eqref{mgf} with $y=p^{-2}$, also $\E_G\,p^{-2e(\same)}\le\exp(O(d(h/D)^2/h))=O(1)$, uniformly over labels in $\moder$. So for \emph{every} event $\mathcal B$ in the space of $\Prb^*$, even one that involves the graph,
+\begin{equation}\label{CS}
+ \E^*[\mathcal R\,\ind_{\moder\cap\mathcal B}]\le O(1)\,\Prb^*(\mathcal B)^{1/2}\,\E^*\bigl[\ind_\moder p^{-2e(\same)}\bigr]^{1/2}=O\bigl(\Prb^*(\mathcal B)^{1/2}\bigr).
+\end{equation}
+We apply this to the event $\mathcal B_3$ that some vertex has three or more neighbours in $\same$. By a union bound over a vertex and three of its neighbours, $\Prb^*(\mathcal B_3)\le2h\binom d3(\max_v\xi_v)^3=O(hd^3/D^3)=O(d^2/D)$.
+
+In summary, all the discarded pairs were paid for with the rough weight:
+
+\smallskip
+\noindent{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.37\linewidth}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.33\linewidth}@{}}
+\toprule
+Discarded pairs&Depends on&Paid for by\\\midrule
+$k_2>h/(\zeta d)$ (Step 2)&labels&first moment and \eqref{coarse}\\
+$k_2\le h/(\zeta d)$, not moderate (Step 4)&labels&$\Prb^*=o(1)$ and $\E^*\mathcal Y^2=O(1)$ below the cut\\
+moderate, some vertex with $\ge3$ neighbours in $\same$ (Step 5)&labels and graph&$\Prb^*=O(d^2/D)$ and \eqref{CS}\\\bottomrule
+\end{tabular}}
+
+\smallskip
+\noindent What remains are the \emph{typical} pairs: moderate ones in which every vertex has at most two neighbours in $\same$. For these we now replace the rough bound \eqref{rough} by a sharp one.
+
+\step{Step 6. Single changes for typical pairs.} This time drop only the lines $(v,a)$ for which $a$ is the label of the other assignment at $v$. These are at most $4h$ lines, and the cost is a factor $(1-q)^{-4h}=1+o(1)$. Consider all lines $(v,a)$ of $\omega$ and of $\omega'$ with $a\notin\{\omega_v,\omega'_v\}$, lower and upper. By the check in Step~1, the only ones that can meet are the line $(v,a)$ of $\omega$ and the line $(v,a)$ of $\omega'$, with the same $v$ and $a$. They share exactly one site for each neighbour of $v$ in $\same$, so $j\le2$ sites. The pairs of lines belonging to different $(v,a)$ are independent. If both lines of a pair are lower, the probability that neither is entirely open is
+\[
+ 1-2q+q^2p^{-j}=(1-q)^2\bigl(1+O(q^2)\bigr).
+\]
+If only one is lower, it is $1-q$. There are at most $2hD$ pairs $(v,a)$ and $hDq^2=o(1)$. So the probability that no retained single change works, in either assignment, is $(1+o(1))\,\Pi(\omega,\omega')$.
+
+\step{Step 7. Double changes for typical pairs.} Keep only the double changes, of $\omega$ or of $\omega'$, on edges $ij$ such that neither $i$ nor $j$ lies in $\same$ or has a neighbour in $\same$, and only those to new labels $a\notin\{\omega_i,\omega'_i\}$, $b\notin\{\omega_j,\omega'_j\}$. This lowers $\mu(\omega)$ and $\mu(\omega')$ by $o(1)$. Indeed, at most $(1+d)k$ vertices, hence $d(1+d)k$ edges, are excluded. Each edge carries $O(D^{-2})$, and $k=O(h/D)=O(D/d)$, which gives $O(d/D)$. On each remaining edge $O(D)$ pairs of labels are excluded, each carrying $O(D^{-4})$, for a total of $O(1/D)$ over all edges.
+
+Condition on no retained single change working. The lines used by the retained double changes are at vertices without neighbours in $\same$. So they are disjoint from each other, across the two assignments as well, and independent with exactly the conditional laws of Section~\ref{first}. A bridge $(ij;a,b)$ avoids both labels at both ends, so it lies on no line and is not used by $\omega$ or $\omega'$. The one new kind of dependence is that the same bridge may serve a double change of $\omega$ and one of $\omega'$. Two such events involve four different lines, so both occur with probability $O(D^{-8})$, and there are $O(D^4)$ such pairs. Therefore \eqref{poisson} again has right side $O(d/D)$, and
+\begin{equation}\label{sharp}
+ \mathcal C\le(1+o(1))\bigl(\e^{-\mu(\omega)-\mu(\omega')}+o(1)\bigr)
+\end{equation}
+uniformly over typical pairs.
+
+\step{Step 8. Conclusion.} By \eqref{farsum} and \eqref{sharp}, typical pairs contribute at most
+\[
+ M_1^2\,(1+o(1))\,\E^*\bigl[\ind_\moder\,p^{-e(\same)}\bigl(\e^{-\mu(\omega)-\mu(\omega')}+o(1)\bigr)\bigr].
+\]
+By \eqref{muconc}, $\e^{-\mu(\omega)-\mu(\omega')}-\e^{-3\alpha/4}$ is bounded and tends to $0$ in probability, so also in mean square. With $\E^*[\ind_\moder p^{-2e(\same)}]=O(1)$ and the Cauchy--Schwarz inequality, we may replace the exponential by $\e^{-3\alpha/4}$ at a cost $o(1)$. Finally, by \eqref{mgf},
+\[
+ \E^*\bigl[\ind_\moder\,p^{-e(\same)}\bigr]\le\E^*\bigl[\ind_\moder\exp(\zeta d\,k_1k_2/h)\bigr]\longrightarrow\e^\alpha ,
+\]
+because the integrand is bounded on $\moder$, and $dk_1k_2/h$ is $\alpha$ times a quantity that tends to $1$ in probability by fact (iii). So the typical pairs contribute at most $M_1^2\e^{-3\alpha/4}\e^\alpha+o(1)=M^2\e^\alpha+o(1)$. With the discarded pairs, the pairs with $|\diff|\le h$ and the diagonal, this proves Lemma~\ref{moments}. (Uniformity in $\alpha$ follows by applying the argument along sequences.)\hfill$\qed$
+
+\section{A sharp threshold}\label{sec:sharp}
+Let $N_{\mathrm o}$ be the number of open sites and
+\[
+ V=(2N_{\mathrm o}-N)/\sqrt N .
+\]
+We write $M(p)$ for the quantity \eqref{M} as a function of $p$, with the label sets fixed. Put $p_0=\frac12$ and $p_-=\frac12(1-D^{-2})$. We use $\Prb_0,\Prb_-$ and $\E_0,\E_-$ for these two densities.
+
+\begin{proposition}\label{threshold}
+Let $\gamma>0$ be fixed, let $\alpha$ range over a compact subset of $(0,\infty)$ and $t$ over a compact subset of $\R$. Suppose the label sets satisfy the assumptions of Section~\ref{sec:graph} and
+\begin{equation}\label{target}
+ M(p_0)=\exp\bigl(\alpha/2-\sqrt\alpha\,t+o(1)\bigr).
+\end{equation}
+Then
+\begin{align}
+ \E_G\Prb_0(\text{no solution exists, }V\ge t+\gamma)&\le\e^{-\sqrt\alpha\,\gamma}+o(1),\label{high}\\
+ \E_G\Prb_0(\text{a solution exists, }V\le t-\gamma)&\le\e^{-\sqrt\alpha\,\gamma}+o(1).\label{low}
+\end{align}
+\end{proposition}
+\begin{proof}
+\emph{The mean at $p_-$.} For a factor of $M_1$ with $D_v=b$ labels, the derivative of its logarithm with respect to $\log q$ is
+\[
+ -\frac12+\frac{bq(1-q)^{b-1}}{1-(1-q)^b}=\frac12+O(Dq).
+\]
+Between $p_0$ and $p_-$ the quantity $\log q$ changes by $d\log(1-D^{-2})=-d/D^2+O(d/D^4)$, and there are $2h$ factors. Since $hd/D^2=\alpha$, this gives $M_-:=M(p_-)=M(p_0)\e^{-\alpha+o(1)}$. Both densities satisfy \eqref{prange}, and $M(p_0)$ and $M_-$ stay in compact subsets of $(0,\infty)$. So Lemma~\ref{moments} applies to both.
+
+\emph{The likelihood ratio.} Write $\Phi$ for the ratio of the probabilities under $\Prb_0$ and $\Prb_-$ of the set of open sites. Then
+\[
+ \Phi=(1-D^{-2})^{-N_{\mathrm o}}(1+D^{-2})^{-(N-N_{\mathrm o})} .
+\]
+Expanding the logarithms, with $N=\alpha D^4$ and $(2N_{\mathrm o}-N)D^{-2}=\sqrt\alpha\,V$, gives
+\begin{equation}\label{logphi}
+ \log\Phi=\sqrt\alpha\,V+\alpha/2+O(D^{-2})
+\end{equation}
+uniformly over \emph{all} outcomes. Moreover $\E_-\Phi^2=(1-D^{-4})^{-N}=\e^\alpha+o(1)$, and $\E_-[Z\Phi]=\E_0Z=M(p_0)+o(1)$.
+
+\emph{Subtracting the fluctuation.} Expand the square and use Lemma~\ref{moments}:
+\begin{align*}
+ \E_G\E_-(Z-M_-\Phi)^2&\le M_-+M_-^2\e^\alpha-2M_-M(p_0)+M_-^2\e^\alpha+o(1)\\
+ &=M_-+o(1),
+\end{align*}
+since $M(p_0)=M_-\e^{\alpha+o(1)}$. This cancellation needs the exact factor $\e^\alpha$ in the second moment.
+
+\emph{The two tails.} By \eqref{target} and \eqref{logphi}, $M_-\Phi=\exp(\sqrt\alpha(V-t)+o(1))$. If $Z=0$ then $(Z-M_-\Phi)^2=(M_-\Phi)^2$. So on the event $\{Z=0,\ V\ge t+\gamma\}$ we have $\Phi=(M_-\Phi)^2/(M_-^2\Phi)\le(Z-M_-\Phi)^2\,\e^{-\sqrt\alpha\,\gamma+o(1)}/M_-$. Taking $\E_G\E_-$ gives \eqref{high}, because $\Prb_0(\mathcal B)=\E_-[\Phi\ind_{\mathcal B}]$. On $\{Z\ge1,\ V\le t-\gamma\}$ we have $\Phi\le Z\,\e^{-\sqrt\alpha\,\gamma+o(1)}/M_-$, and $\E_-Z=M_-+o(1)$ gives \eqref{low}.
+\end{proof}
+
+\paragraph{Tuning the labels.} Fix a menu $\ell$, $(t_A)$ as in Lemma~\ref{menu}. We use one graph and one choice of label sets at all vertices except the hub, and vary only the labels available at the hub. At $p_0$ we have $q=(D-1)^{-2}$, and expanding to second order in $q$ gives
+\begin{equation}\label{steps}
+ \log\frac{1-(1-q)^b}{\sqrt q}=\begin{cases}-1/(2D)+O(D^{-2})&b=D-1,\\\phantom{-}1/(2D)+O(D^{-2})&b=D .\end{cases}
+\end{equation}
+First let the hub have all $D$ labels. Give each other vertex $D$ or $D-1$ labels, always an initial segment of $[D]$. As the number of vertices with $D$ labels varies, $\log M(p_0)$ moves in steps $O(1/D)$ over a range from about $-h/D$ to $h/D$, up to a bounded shift. Since $h/D\to\infty$, we can make it equal, up to $O(1/D)$, to the bounded number
+\[
+ \alpha/2+\log\sum_{I\subseteq[\ell]}\e^{-\sqrt\alpha\,t_I} .
+\]
+Next split the $D$ hub labels into $2^\ell$ \emph{classes}, one for each $I\subseteq[\ell]$, with sizes proportional to $\e^{-\sqrt\alpha\,t_I}$ up to rounding by at most $1$. Each class then has at least $c_0D$ labels, for a constant $c_0>0$ depending only on the menu and the range of $\alpha$. For a word $A$ make available exactly the hub labels in classes $I\subseteq A$. Since $Dq=o(1)$, the factor of the hub in $M_1$ is proportional to the number of its labels up to $1+o(1)$. So \eqref{target} holds for the word $A$ with
+\begin{equation}\label{that}
+ t=\widehat t_A:=-\frac1{\sqrt\alpha}\log\sum_{I\subseteq A}\e^{-\sqrt\alpha\,t_I},\qquad
+ t_A-\frac{\ell\log2}{\sqrt\alpha}\le\widehat t_A\le t_A .
+\end{equation}
+The last two inequalities hold because the sum contains the term $I=A$, and because $t_I\ge t_A$ for each of the at most $2^\ell$ sets $I\subseteq A$. So for large $\alpha$ the threshold is as close to $t_A$ as we like, for all words at once.
+
+\section{Writing the problem into a permutation}\label{sec:array}
+We now write the tables of Section~\ref{sec:graph} into a permutation $T$, given by marked cells in a rectangular array. The idea of recovering cells from a pattern through its descents is that of Albert, Coleman, Flynn and Leader~\cite{grid}.
+
+\subsection{Reading an array}
+Read the marked cells in order of increasing row and, within a row, of \emph{decreasing} column. This gives the positions. Give them values in order of increasing column and, within a column, of increasing row. Then
+\begin{equation}\label{incr}
+ \parbox{.84\linewidth}{two marks form an increasing pair if and only if the one in the lower-numbered row has a weakly smaller column, and their rows are different.}
+\end{equation}
+So an increasing sequence has at most one mark in each row. Two marks in one row always form a decreasing pair. ``Before'' and ``after'' refer to positions, or to the order of rows and columns.
+
+\subsection{The array}\label{layout}
+\paragraph{Input.} We are given the graph of Section~\ref{sec:graph}, assumed to have no chain of $\lceil CD\rceil$ edges, the label sets, and the classes of hub labels. We add $\ell$ further left vertices, the \emph{gates}, placed before the ordinary left vertices. Each gate has the two labels $0,1$ and one edge, to the hub. At gate $i$, the label $1$ is \emph{compatible} with every hub label. The label $0$ is compatible with a hub label $b$ in class $I$ exactly if $i\notin I$.
+
+Put $L=2\lceil200\log_2D\rceil$. A \emph{full anchor} of height $u$ is a completely marked rectangle with $u$ rows and at least $4u$ columns. A \emph{sparse anchor} of height $u\ge L$ has $u$ rows and $4u$ columns. Cut its rows into consecutive groups of sizes $u_1,u_2,\dots$ between $L$ and $2L$, and its columns into consecutive groups of sizes $4u_1,4u_2,\dots$. Mark all \emph{tiles} (row group $x$, column group $y$) with $|x-y|\le1$. In both kinds there is an increasing sequence with one mark in every row.
+
+\paragraph{Anchors.} There are $b_0=2(2h+\ell)+4$ anchors $A_1,\dots,A_{b_0}$, placed along the diagonal, in increasing order of rows and of columns. The space between $A_s$ and $A_{s+1}$, in rows and in columns, is called \emph{gap} $s$. The gaps $s=2,\dots,b_0-2$ each contain one \emph{band}: a \emph{row band} is a set of rows together with one dummy column, and a \emph{column band} is a set of columns together with one dummy row. The bands are, in this order:
+\begin{enumerate}[topsep=3pt,itemsep=2pt]
+\item for each left vertex $i$, gates included, in increasing order: a row band $\Row_i$. For each label $a$ in increasing order it has two successive rows $a^-,a^+$.
+\item for each right vertex $j$ in \emph{decreasing} order: a row band $\Row'_j$. For each label $b$ in \emph{decreasing} order it has two successive rows $b^1,b^2$.
+\item one band consisting of a dummy row and a dummy column.
+\item for each left vertex $i$ in \emph{decreasing} order: a column band $\Col_i$. For each label $a$ in increasing order it has two successive groups $\lo_a,\hi_a$ of $L$ columns each.
+\item for each right vertex $j$ in increasing order: a column band $\Col'_j$. For each label $b$ in increasing order it has $L$ columns $\lo'_b$, then the \emph{core columns} $\co_b$, then $L$ columns $\hi'_b$. Normally $\co_b$ is one column. At the hub it consists of $\ell$ chunks of $L$ columns, one for each gate in order, followed by one ordinary column.
+\end{enumerate}
+All $D$ labels get rows and columns at every ordinary vertex, also a label that is not available.
+
+Let $\Omega$ be the number of all band rows, dummy rows included. The end anchors $A_1,A_{b_0}$ are full, of height $L$ and width $\Omega$ (which is at least $4L$ for large $D$). Their neighbours $A_2,A_{b_0-1}$ are full, of height $8L$ and width $32L$. The anchor just before band 3 is sparse, of height $\lceil(C+2)D^2\rceil$. All others are full, of height $L$ and width $4L$. So the sparse anchor lies between all row bands of types 1, 2 and all column bands of types 4, 5. Let $\Lambda$ be the sum of all heights.
+
+\paragraph{Fill.} In every band column, mark all rows of both end anchors. Cut the band rows, in order, into groups of sizes between $L$ and $2L$. Cut the $\Omega$ columns of each end anchor into groups of the same sizes in \emph{reverse} order, so that earlier rows correspond to later columns. Mark the full rectangle of each row group and its corresponding column group, at both ends. Dummy rows and columns have no other marks.
+
+\paragraph{Ties.} For each left vertex $i$ and each available label $a$, mark row $a^-$ in the columns $\hi_a$, and row $a^+$ in the columns $\lo_a$, inside $\Row_i\times\Col_i$. For each right vertex $j$ and each available label $b$ (at the hub, all $D$ labels), mark row $b^1$ in the columns $\lo'_b$ and row $b^2$ in the columns $\hi'_b$, inside $\Row'_j\times\Col'_j$. Each of these is a set of $L$ marks in one row, with one exception: \emph{at a gate, row $1^-$ gets only a single mark in $\hi_1$}. These $\ell$ single marks are the \emph{distinguished positions}.
+
+\paragraph{Core.} For each ordinary edge $ij$ and all $a,b\in[D]$, mark row $a^+$ of $\Row_i$ in the ordinary column of $\co_b$ in $\Col'_j$. This single mark represents the site $(ij;a,b)$. For gate $i$, gate label $a$ and each hub label $b$ compatible with it, mark row $a^+$ of $\Row_i$ in the whole chunk of $\co_b$ that belongs to gate $i$.
+
+\medskip
+There are no other marks. Let $T$ be the resulting permutation. The structure is drawn in Figures~\ref{fig:array} and~\ref{fig:gate}.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/array.pdf}
+\caption{The array in miniature, without gates. Left: one square for each pair of bands or anchors. Right: the rows and columns belonging to one edge $ij$, with two labels at each end. The marks $P_i,Q_i,P'_j,Q'_j,z_{ij}$ are those used when $i$ has label 1 and $j$ has label 2.}\label{fig:array}
+\end{figure}
+
+\begin{lemma}[Number of marks]\label{count}
+The core of the ordinary edges has exactly $N$ marks. All other marks together number $O(D^3\log D)$. Moreover $\Lambda=\Theta(D^2)$.
+\end{lemma}
+\begin{proof}
+Recall $d\sim2\log_2D$, $L=O(\log D)$ and $h=O(D^2/d)$. The other marks number: ordinary anchors $O(hL^2)$; end anchors and the fill of band rows $O(\Omega L)$ with $\Omega=O(hD)$; the sparse anchor $O(D^2L)$, since each row has at most $24L$ marks; the fill of band columns $O(hDL\cdot L)$; ties $O(hDL)$; gate edges $O(\ell DL)$. The largest is $hDL^2=O(D^3\log D)$. And $hL=\Theta(D^2)$.
+\end{proof}
+
+\subsection{Rigidity of the anchors}
+\begin{lemma}\label{rigidity}
+For large $D$ the longest increasing sequence in $T$ has length $\Lambda$, and a sequence of that length consists of one anchor mark in every anchor row.
+\end{lemma}
+\begin{proof}
+Sequences of the described kind exist. Now take any increasing sequence and count its marks that are not anchor marks, using \eqref{incr}.
+\begin{itemize}[topsep=2pt,itemsep=1pt]
+\item Fill in band columns lies in the $2L$ rows of the end anchors: at most $2L$ marks.
+\item Fill in band rows: at each end the groups run in opposite orders, so only one group is met, at most $2L$ rows. Together at most $4L$ marks.
+\item Left ties: the bands $\Row_i$ and $\Col_i$ run in opposite orders of $i$. So only one $i$ is met, at most $2D$ rows. The same holds for right ties. Together at most $4D$.
+\item Core marks of ordinary edges: both ends of the edges met weakly increase, so the distinct edges met form a chain. There are fewer than $\lceil CD\rceil$ of them, so at most $CD$, each with at most $D$ rows. Together at most $CD^2$.
+\item Core marks of gate edges: at most $2\ell$ rows.
+\end{itemize}
+Every tie and every core mark lies in a row before and a column after the whole sparse anchor. So if the sequence contains one, it contains no mark of the sparse anchor. It then has at most $\Lambda-(C+2)D^2+CD^2+4D+6L+2\ell<\Lambda$ marks. Suppose there is fill but no tie or core mark. A fill mark in the rows or columns of $A_1$ lies, in its other coordinate, beyond $A_2$, since all bands do. So it forms a decreasing pair with every mark of $A_2$. A fill mark in the rows or columns of $A_{b_0}$ excludes $A_{b_0-1}$ in the same way. The loss is $8L$ rows and the gain at most $6L$. So a sequence of length at least $\Lambda$ has anchor marks only, and hence exactly one in each anchor row.
+\end{proof}
+
+\subsection{The bottom pattern}\label{bottom}
+Choose an increasing sequence of $\Lambda$ marks in the anchors. Choose for every vertex a label that is available and, for the gates, compatible with the hub label (for instance the gate label $1$ everywhere). For each left vertex $i$ with label $a$ take one mark $P_i$ in row $a^-$, columns $\hi_a$, and one mark $Q_i$ in row $a^+$, columns $\lo_a$. For each right vertex $j$ with label $b$ take $P'_j$ in row $b^1$, columns $\lo'_b$, and $Q'_j$ in row $b^2$, columns $\hi'_b$. For each edge $ij$, gate edges included, take one core mark $z_{ij}$ in row $a^+$ and columns $\co_b$, where $a,b$ are the labels of its ends (and in the chunk of gate $i$ for a gate edge). Let $\sigma$ be the pattern of all these marks.
+
+\begin{lemma}\label{onepattern}
+The pattern $\sigma$ does not depend on the choices. It has length $\Lambda+2(2h+\ell)+hd+\ell=\Theta(D^2)$, its longest increasing sequence has length $\Lambda$, and its first entry is its smallest.
+\end{lemma}
+\begin{proof}
+Marks in different bands or anchors compare in a fixed way. In $\Row_i$ the marks are, in order of position, $P_i$, then the $z_{ij}$ in decreasing order of $j$, then $Q_i$, because row $a^-$ comes before row $a^+$ and in row $a^+$ we read columns from right to left. In $\Col'_j$ the marks are, in order of value, $P'_j$, then the $z_{ij}$ in increasing order of $i$, then $Q'_j$. (At the hub, the gate chunks come before the ordinary column, in the order of the gates, and the gates come before the ordinary left vertices.) In $\Row'_j$ the order is $P'_j,Q'_j$, and in $\Col_i$ it is $Q_i,P_i$. None of this depends on the labels. The first mark is in the first row of $A_1$, in the smallest column used. The rest follows from Lemma~\ref{rigidity}.
+\end{proof}
+
+\begin{definition}\label{covered}
+Let $S$ be a set of marks of $T$. Its \emph{word} $A$ is the set of gates whose distinguished mark is in $S$. We call $S$ \emph{covered} if $S$ contains an increasing sequence of $\Lambda$ anchor marks, at least one mark of every tie set with more than one element, and at least one mark of each set of $L$ core marks belonging to a gate, a gate label and a compatible hub label.
+\end{definition}
+In a set $S$ we call the site $(ij;a,b)$ of an ordinary edge open if its mark is in $S$.
+
+\begin{lemma}[Containing $\sigma$ means solving the problem]\label{encode}
+Let $S\subseteq T$ be covered with word $A$. The pattern of $S$ contains $\sigma$ if and only if the open sites admit a solution in which the hub label belongs to a class $I\subseteq A$.
+\end{lemma}
+\begin{proof}
+\emph{Step 1: every mark lands in its own bands.} Let an occurrence of $\sigma$ in $S$ be given. By Lemma~\ref{rigidity}, the $\Lambda$ entries of $\sigma$ that came from anchor marks go to anchor marks, the $k$th one to the $k$th anchor row. Take another entry of $\sigma$, chosen from the row band in gap $s$ and the column band in gap $u$. Because of the dummy band, $u-s\ge2$. In position the entry lies between the last anchor entry from $A_s$ and the first from $A_{s+1}$. So its image lies in a row of gap $s$, or in a row of $A_s$ or $A_{s+1}$. In the same way its image lies in a column of gap $u$, or of $A_u$ or $A_{u+1}$. None of these four anchors is an end anchor, since $2\le s$ and $u\le b_0-2$. So their rows and columns contain only their own marks. As $\{s,s+1\}$ and $\{u,u+1\}$ are disjoint, the image can be in none of these rows or columns. So it lies in gap $s$ and gap $u$, that is, in the row band and the column band it was chosen from.
+
+\emph{Step 2: ties force a common label.} The images of $P_i$ and $Q_i$ are ties in $\Row_i\times\Col_i$ and form a decreasing pair. Vertex $i$ has at least one edge $ij$, and the image of $z_{ij}$ lies between them in position. It lies in $\Col'_j$, not in $\Col_i$. Between two marks of one row in $\Col_i$ there are only marks in $\Col_i$. So the images of $P_i,Q_i$ are in different rows. If they belonged to different labels, then the earlier row would have the smaller label and hence smaller columns, and the pair would be increasing. So they belong to one label $a_i$, and lie in rows $a_i^-$ and $a_i^+$. All images of $z_{ij}$, for the different neighbours $j$ of $i$, are in rows between these two and are core marks. Hence they are in row $a_i^+$.
+
+The images of $P'_j$ and $Q'_j$ are ties in $\Row'_j\times\Col'_j$ and form an increasing pair, so they are in different rows. If they belonged to labels $b\ne b'$ in this order, then $b>b'$ because the rows run through decreasing labels, and the columns would decrease. So they belong to one label $b_j$ and lie in rows $b_j^1,b_j^2$, columns $\lo'_{b_j}$ and $\hi'_{b_j}$. All images of $z_{ij}$ lie between them in value. So they lie in the columns $\co_{b_j}$.
+
+\emph{Step 3: reading off a solution.} Ties exist only for available labels, so $a_i$ and $b_j$ are available. For an ordinary edge the image of $z_{ij}$ is the mark of the site $(ij;a_i,b_j)$, so this site is open. For a gate $i$, the pair $(a_i,b_{\hub})$ is compatible. If $i\notin A$, then row $1^-$ of gate $i$ has no tie in $S$, so $a_i=0$, and compatibility means $i\notin I$, where $I$ is the class of $b_{\hub}$. So $I\subseteq A$.
+
+\emph{Step 4: the converse.} Given a solution with hub label in class $I\subseteq A$, give gate $i$ the label $1$ if $i\in A$ and $0$ otherwise. This is compatible, since $i\notin A$ implies $i\notin I$. All marks needed for the construction of $\sigma$ in Section~\ref{bottom} can be found in $S$, because $S$ is covered, contains the distinguished marks of the gates in $A$, and contains the marks of the open sites.
+\end{proof}
+
+\begin{lemma}[Words can only grow]\label{bits}
+Let $S,S'\subseteq T$ be covered with words $A,A'$. If the pattern of $S$ is contained in the pattern of $S'$, then $A\subseteq A'$.
+\end{lemma}
+\begin{proof}
+Let $i\in A$. Choose a hub label $b$ in the nonempty class $I=\varnothing$. It is compatible with both labels of gate $i$. As $S$ is covered and contains the distinguished mark, it contains six marks which in order of position are
+\[
+ P(0),\,z(0),\,Q(0),\,P(1),\,z(1),\,Q(1),
+\]
+where $P(a)$ is a tie in row $a^-$, columns $\hi_a$, the mark $z(a)$ is a core mark in row $a^+$ and the chunk of gate $i$ in $\co_b$, and $Q(a)$ is a tie in row $a^+$, columns $\lo_a$. Fix an embedding of the pattern of $S$ into $S'$. The $\Lambda$ anchor marks of $S$ go to one mark in each anchor row, so Step~1 of the previous proof applies to these six marks (it uses nothing about $\sigma$ beyond the bands from which a mark is chosen). By Step~2, the images of each triple use the two rows $a^-,a^+$ of one label of gate $i$. The second triple starts after the first has ended. So the first uses label $0$ and the second label $1$. Then the image of $P(1)$ is a tie in row $1^-$, and the only one there is the distinguished mark of gate $i$. So $i\in A'$.
+\end{proof}
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\linewidth]{figures/gate.pdf}
+\caption{Left: a menu with two distinguished positions. Having more of them makes more hub labels available and lowers the threshold. Right: the rows and columns of one gate. If its distinguished mark is present, two triples follow one another, and any embedding must preserve that.}\label{fig:gate}
+\end{figure}
+
+\subsection{Recovering the marks from the pattern}\label{decode}
+\begin{definition}\label{goodT}
+A set $S\subseteq T$ is \emph{good} if it is covered and the following sets all meet $S$.
+\begin{enumerate}[label=(\alph*),topsep=2pt,itemsep=1pt]
+\item In each full anchor of height $u$: in every row the first $u$ and the last $u$ columns, and in every column the first and the last $\lfloor u/2\rfloor$ rows.
+\item In the sparse anchor, in each diagonal tile of height $u_x$: the same sets with $u_x$ for $u$. Further, every column of every marked off-diagonal tile.
+\item In every band row and in every band column, the fill at each of the two ends. In every column of an end anchor, its fill in the band rows.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}\label{goodprob}
+A uniformly random subset of $T$ is good with probability $1-O(D^{-20})$. (Being good puts no condition on the distinguished marks or on the core marks of ordinary edges.)
+\end{lemma}
+\begin{proof}
+Each required set has at least $L/2\ge200\log_2D$ marks, so it is missed with probability at most $D^{-200}$, and there are $O(D^4)$ such sets. It remains to find an increasing sequence with one mark in each row of a full anchor or diagonal tile with $u\ge L$ rows and at least $4u$ columns. Start in its first cell. If the current mark is selected, take it and go down one row. Otherwise go one column to the right. After $4u$ steps with at least $u$ successes we have finished, inside the rectangle, since at most $3u$ steps went right. The tosses are independent, so by Hoeffding's inequality this fails with probability at most $\e^{-u/2}\le D^{-200}$.
+\end{proof}
+
+\begin{lemma}\label{recover}
+Two different good subsets of $T$ have different patterns.
+\end{lemma}
+\begin{proof}
+We show how to recover the row and column of every mark. All rows and columns of $T$ meet a good set $S$.
+
+\emph{Rows.} Within a row the entries decrease. We claim that from the last mark of a row to the first mark of the next the pattern ascends. Then the maximal decreasing runs are the rows. By \eqref{incr}, the claim says that the smallest column used in a row is at most the largest column used in the next. Two rows in one full anchor or one diagonal tile: by (a) and (b), the smallest is among the first $u$ and the largest among the last $u$ of at least $4u$ columns, and further marks in these rows only help. Rows in successive diagonal tiles, or in $A_1$ and $A_2$, or in $A_{b_0-1}$ and $A_{b_0}$: the columns of the second lie further right. If one of the two rows is a band row, use its fill: it reaches the columns of $A_1$, which are the smallest, and those of $A_{b_0}$, which are the largest.
+
+\emph{Columns.} In order of value, the positions increase within a column. We claim that from the last mark of a column to the first of the next the position drops. Then the maximal increasing runs of the inverse permutation are the columns. The claim says that the largest row used in a column is at least the smallest row used in the next. (Equality suffices, since within a row larger columns come first.) Two columns in one full anchor or diagonal tile: use the last $\lfloor u/2\rfloor$ and the first $\lfloor u/2\rfloor$ rows. Columns in successive column groups of the sparse anchor: the first meets the tile below the diagonal, and the second the tile above it. If one of the two is a band column, its fill reaches the rows of $A_1$ and of $A_{b_0}$. The last column of $A_1$ and the first of $A_2$: by (c) the former reaches band rows, and all of them lie beyond $A_2$. The last column of $A_{b_0-1}$ and the first of $A_{b_0}$: the latter reaches band rows, which lie before $A_{b_0-1}$.
+\end{proof}
+
+\section{Assembly: proof of Lemma~\ref{menu}}\label{sec:assembly}
+
+\subsection{The order of the constants}
+Everything is chosen in the following order, and each item depends only on earlier ones.
+\begin{equation}\label{order}
+\boxed{\;\begin{array}{@{}r@{\ \ }l@{}}
+ 1.&\text{The menu: }\ell\text{ and }(t_A)_{A\subseteq[\ell]}\text{, and the accuracy }\delta.\\[2pt]
+ 2.&\gamma=\delta/8,\text{ and }c_*=\text{half the least standard normal probability of an interval}\\
+   &[t_A-6\gamma,\,t_A-4\gamma]\text{ or }[t_A+4\gamma,\,t_A+6\gamma],\ A\subseteq[\ell].\\[2pt]
+ 3.&K\ge1\text{ so large that }\ \ell\log2/\sqrt K\le\gamma\ \text{ and }\ 2^{\ell+1}\e^{-\sqrt K\,\gamma}\le\delta c_*/2.\\[2pt]
+ 4.&\text{The range }K\le\alpha\le32K.\text{ From it, }C\text{ in Lemma~\ref{chain} and }c_0\text{ after \eqref{steps}.}\\[2pt]
+ 5.&n\text{ large in terms of all the above. Then }\kappa,D,d,h',h,\alpha\text{ as in \eqref{params}, then}\\
+   &\text{the label sets, then one graph }G=G_n.
+\end{array}\;}
+\end{equation}
+
+\subsection{Sizes and exact length}
+Given $n$, let $D=2^\kappa+1$ be the largest number of this form with $n\ge2KD^4$, and put
+\begin{equation}\label{params}
+ d=2\kappa,\qquad h'=\Bigl\lfloor\frac{n-\lceil n^{9/10}\rceil}{d^2D^2}\Bigr\rfloor,\qquad h=dh',\qquad\alpha=\frac{hd}{D^2},\qquad N=hdD^2 .
+\end{equation}
+The next number of the form $2^\kappa+1$ is $2D-1$, so $n<2K(2D)^4=32KD^4$. The rounding costs $N$ less than $d^2D^2=O(\sqrt n\log^2n)$. So $n-N\sim n^{9/10}$, and $\alpha=N/D^4\in[K,32K]$ for large $n$. Also $\sqrt n=\Theta(D^2)$. By Lemma~\ref{count}, $|T|=N+O(D^3\log D)=N+O(n^{3/4}\log n)<n$.
+
+\paragraph{Reserve.} For permutations $\tau,\tau'$ let $\tau\ominus\tau'$ (the \emph{skew sum}) consist of $\tau$ followed by $\tau'$, with all entries of $\tau$ larger than those of $\tau'$. We let
+\[
+ \pi=T\ominus\pi_1\ominus\dots\ominus\pi_k ,
+\]
+where the \emph{reserve pieces} $\pi_1,\dots,\pi_k$ have total length exactly $n-|T|$. Each piece is a $D\times D$ array, read as in Section~\ref{sec:array}, in which the first and last $\lfloor D/20\rfloor$ cells of every row and of every column are marked. These are at most $D^2/5$ cells. Further cells are marked freely to reach any prescribed size between $\lceil D^2/2\rceil$ and $D^2$. The sums of $k$ such sizes fill an interval of integers, and the intervals for $k$ and $k+1$ overlap or are adjacent. So every integer from $\lceil D^2/2\rceil$ on can be reached, in particular $n-|T|$.
+
+\paragraph{Good subsets of $\pi$.} Call a set $S$ of positions of $\pi$ good if $S\cap T$ is good (Definition~\ref{goodT}) and, in every reserve piece, $S$ meets the first and the last $\lfloor D/20\rfloor$ cells of every row and every column. The second condition fails with probability at most $4Dk\,2^{-\lfloor D/20\rfloor}$, where $k\le n$. So by Lemma~\ref{goodprob} a uniformly random set is not good with probability $O(D^{-20})=O(n^{-5})$. Since $2^n/B_n=O(\sqrt n)$, the number of sets that are not good is $o(B_n)$. This proves (a) of Lemma~\ref{menu}.
+
+\paragraph{The pattern of a good set determines the set.} Let $S$ be good. As in Lemma~\ref{recover}, the marks of $S$ in one reserve piece can be recovered from their pattern. This pattern is not a skew sum of two nonempty patterns. To see this, consider a cut between two consecutive positions. Let $x$ be a selected mark in the last column and the last $\lfloor D/20\rfloor$ rows, and $x'$ one in the first column and the first $\lfloor D/20\rfloor$ rows. If the cut comes before $x$, then the first mark and $x$ form an increasing pair across it. If it comes after $x$, it comes after $x'$ too, and $x'$ and the last mark form an increasing pair across it. In a skew sum there would be none. So the last $k$ components in the decomposition of the pattern of $S$ into skew-indecomposable parts are the reserve pieces, even if the part from $T$ splits further. The number $k$ is known from $\pi$. Removing these $k$ components leaves the pattern of $S\cap T$, and Lemma~\ref{recover} applies. This proves (b).
+
+\paragraph{Occurrences stay in $T$.} An increasing sequence in a skew sum lies in one summand. A reserve piece has no increasing sequence longer than $D<\Lambda$. The pattern $\sigma$ starts with its smallest entry, so it is not a skew sum of nonempty patterns, and any occurrence of it in $\pi$ lies in one summand. That summand is $T$, since $\sigma$ has an increasing sequence of length $\Lambda$. So Lemma~\ref{encode} applies to $S\cap T$. Now let $S,S'$ be good and let the pattern of $S$ be contained in that of $S'$. The increasing sequence of $\Lambda$ anchor marks of $S$ goes into $T$. The six marks used for Lemma~\ref{bits} lie between its first and last member in position, so they go into $T$ too, and Lemma~\ref{bits} applies. This proves (c).
+
+\subsection{One graph for all words}
+By the choice of $K$ and \eqref{that}, $t_A-\gamma\le\widehat t_A\le t_A$ for all $A$. Let every ordinary site be open with probability $\frac12$. For a word $A$ consider the error event $\mathcal E_A$ that
+\begin{quote}
+a solution with hub label in a class $I\subseteq A$ exists although $V\le t_A-2\gamma$, or no such solution exists although $V\ge t_A+2\gamma$.
+\end{quote}
+Proposition~\ref{threshold}, applied to the label sets for $A$ with $t=\widehat t_A$, gives $\E_G\Prb_0(\mathcal E_A)\le2\e^{-\sqrt K\,\gamma}+o(1)$. Sum over the $2^\ell$ words. By Lemma~\ref{chain}, conditioning on the graph having no chain of $\lceil CD\rceil$ edges increases the bound at most by a factor $1+o(1)$. So there is one graph $G_n$ without such chains for which
+\begin{equation}\label{onegraph}
+ \sum_{A\subseteq[\ell]}\Prb_0(\mathcal E_A)\le2^{\ell+1}\e^{-\sqrt K\,\gamma}+o(1).
+\end{equation}
+We use this graph. It may depend on $n$, but not on the word.
+
+\subsection{From coin tosses to a fixed length}
+Let $S$ be a uniformly random subset of the $n$ positions of $\pi$, conditioned on its word being $A$. The other $n-\ell$ positions are still independent fair coins, among them the $N$ ordinary sites. Put $V'=(2|S|-n)/\sqrt n$. Then $V'-V\to0$ in probability, because $N/n\to1$ and the remaining $n-N$ positions contribute variance $o(1)$ and shift $o(1)$. The set $S$ is good with conditional probability $1-o(1)$, as there are only $2^\ell$ words. For good $S$, the pattern contains $\sigma$ if and only if a solution with hub class $I\subseteq A$ exists. So by \eqref{onegraph}, for each $A$,
+\begin{equation}\label{bothtails}
+ \Prb(\sigma\le S,\ V'\le t_A-3\gamma\mid A)+\Prb(\sigma\not\le S,\ V'\ge t_A+3\gamma\mid A)\le2^{\ell+1}\e^{-\sqrt K\,\gamma}+o(1)<\delta c_* ,
+\end{equation}
+for large $n$. Here $\sigma\le S$ means that the pattern of $S$ contains $\sigma$.
+
+Let $\phi_A(s)$ be the probability that $\sigma\le S$ given the word $A$ and $|S|=s$. It is nondecreasing in $s$: a random $(s+1)$-set with word $A$ arises from a random $s$-set with word $A$ by adding a random position that is not distinguished, and an occurrence of $\sigma$ survives. By the central limit theorem, for large $n$ each interval in item 2 of \eqref{order} has probability at least $c_*$ for $V'$ given $A$. Suppose $\phi_A(s)>\delta$ for some $s$ with $v_s\le t_A-\delta=t_A-8\gamma$. Then $\phi_A>\delta$ for all greater lengths, in particular where $V'\in[t_A-6\gamma,t_A-4\gamma]$. So the first probability in \eqref{bothtails} is at least $\delta c_*$, a contradiction. In the same way, $\phi_A(s)<1-\delta$ for some $s$ with $v_s\ge t_A+\delta$ would make the second probability at least $\delta c_*$. This proves (d).
+
+Finally $|\sigma|=\Theta(D^2)=\Theta(\sqrt n)$ by Lemma~\ref{onepattern}. This completes the proof of Lemma~\ref{menu}, and with it those of Theorems~\ref{main} and~\ref{all}.\hfill$\qed$
+
+\begin{remark}
+In Theorem~\ref{all} and Theorem~\ref{main} the menus change with $n$. So we do not claim $|\sigma_n|=O(\sqrt n)$ for those sequences.
+\end{remark}
+
+\section{What the computer checks show}\label{sec:checks}
+The repository contains short programs that test the finite parts. One command runs them all. No numerical result is used in a proof.
+
+\smallskip
+\noindent{\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}>{\raggedright\arraybackslash}p{.69\linewidth}@{}}
+\toprule
+Program&What it tests\\\midrule
+\texttt{upper\_bound.py}&Lemma~\ref{drop} in exact arithmetic, and the bounds of Theorem~\ref{upper} for $\wdth,\wdth_2,\wdth_3$, for every permutation of length at most $6$ and a sample of lengths $7$ to $9$. Hughes's example.\\\addlinespace
+\texttt{canonical.py}&All $2^{16}$ tables on a graph with four edges and two labels: the exact probability that an assignment is canonical, by the lines and bridges of Section~\ref{first}, the absence of components with one or two vertices, and the change of density in Section~\ref{sec:sharp}. All pairs of assignments with three labels: the rough bound of Step~1 and the product in Step~6 of Section~\ref{far}.\\\addlinespace
+\texttt{array.py}&Builds the array of Section~\ref{sec:array} from the text at $D=3,4$ with short anchors: rigidity, one bottom pattern, recovery of the marks, containment of $\sigma$ against solvability, growth of words.\\\addlinespace
+\texttt{far\_weight.py}&Evaluates the averaged weight of Section~\ref{far} on moderate pairs. At $\alpha=1$ it tends to $\e$, slowly: about $3.03$ at $D=129$ and $2.72$ at $D=16385$.\\\bottomrule
+\end{tabular}}
+
+\smallskip
+\noindent These tests can catch a wrong formula or a badly described construction. They cannot confirm the lower bound. Its estimates begin to say something at sizes no computer can reach. At reachable sizes the second moment is well above its limit. The array tests use tiny parameters and random subsets repaired to be good, so they test the logic of Section~\ref{sec:array} but not Lemma~\ref{goodprob}. For the upper bound the tests of Lemma~\ref{drop} are meaningful, and those of Theorem~\ref{upper} are weak, because $\eps_n$ is large for small $n$.
+
+\section{Related work}\label{sec:related}
+\paragraph{The question.} McNamara and Steingr\'imsson~\cite{ms} studied the topology of intervals in the pattern order and asked (Questions 9.5) whether all intervals are Sperner, that is $\wdth=R$, and if so strongly Sperner. For the \emph{consecutive} pattern order, Elizalde and McNamara~\cite{em} proved that all intervals are strongly Sperner. Hughes~\cite{hughes} answered the question for the classical order in the negative. The interval $[213,2574613]$ has $\wdth=8$ and $R=7$, and there is a family of permutations of length $6k+4$ whose sets of all patterns have deficiency exactly $k$. According to the paper, eight of its nine main results are verified in Lean~4. Hughes then asks for ``the true maximum Sperner deficiency over all $S_n$'', and whether $\wdth/R$ is bounded over all intervals. The data and the family there concern the set of all patterns of one permutation. The present paper is about the version with both ends free, which Hughes did not state.
+
+\paragraph{The nearest results.} The repository \emph{permutation-pattern-width} by mitsake-math~\cite{mits}, dated 23 December 2026, contains intervals with $\wdth/R$ of order $\sqrt n$, which answers Hughes's second question. It also shows that for the set of all patterns of one permutation the deficiency can be at least a constant times $2^n/n^{3/2}$, which is of order $B_n/n$, and it finds exact leading constants for two families. Its upper bound is $B_n$. So for Hughes's printed question the known range is from order $B_n/n$ to, with Theorem~\ref{upper}, $(1/\e+o(1))B_n$. We think that closing this gap is the more interesting problem. The same repository realises families of limiting rank distributions on the scale of the whole interval. Theorem~\ref{all} concerns a different scale, $\sqrt n$ around the middle, and different information, the fraction of all position sets.
+
+\paragraph{Rank sizes.} The same paper of McNamara and Steingr\'imsson conjectured that the level sizes of every interval rise and then fall. Counterexamples were found in November 2026 by aadrianvv~\cite{aad}, with later smaller ones by others, among them Farilyaz~\cite{far}, and an independent construction with a Lean proof was directed by Luis Gonzalez~\cite{gonz}. We do not use them. Vatter's list of open problems~\cite{vatter} states the conjecture for the set of all patterns of one permutation separately (Conjecture 2.1). It also records a theorem of Pouzet and Rosenberg which implies that there the level sizes weakly increase up to half the length.
+
+\paragraph{Methods.} Recovering a set of cells from the descents of a pattern and of its inverse is the idea of Albert, Coleman, Flynn and Leader~\cite{grid}, who used it to show that a permutation of length $n$ can have asymptotically $2^n$ patterns. Writing constraint problems into permutations is a standard tool in the complexity of pattern matching, see for example Jel\'inek, Opler and Pek\'arek~\cite{encoding}. The random constraint problem has a number of labels that grows with the number of vertices, as in Model RB of Xu and Li~\cite{xl}, for which the threshold points are known exactly. Its scaling window was studied by Zhao, Xu and Zheng~\cite{zxz}. Counting only solutions that cannot be improved locally is an established way to sharpen first-moment bounds for random satisfiability. Kirousis, Kranakis, Krizanc and Stamatiou~\cite{kkks} counted assignments that are lexicographically extreme under single flips and then under \emph{double flips}, which is a direct ancestor of the canonical solutions used here. Boufkhad and Hugel~\cite{bh} describe this and other selections, among them the one by Dubois and Boufkhad. What we add is that forbidding changes on pairs of adjacent vertices makes the near pairs in the \emph{second} moment negligible, so that after subtracting the likelihood ratio the threshold can be located to within a number of standard deviations that tends to $0$ as $\alpha$ grows.
+
+\paragraph{What is easy and what is not.} As said in Remark~\ref{boolean}, the optimisation behind $1/\e$ and $(1-1/r)^r$ is short, and the analogue for subsets is easy in both directions. The claimed new content is Lemma~\ref{drop}, Lemma~\ref{menu} and the consequences drawn from them. We searched the literature and found no earlier or equivalent statement, but a search is not a guarantee.
+
+\section{How this was made}\label{sec:how}
+On the night of 25 to 26 December 2026, two instances of GPT-6.3 Astra, each on its own machine and able to exchange messages, were asked to find something true that nobody yet knew and that would surprise a specialist, and to prove it. A result was to count only after the other one had tried its hardest to break it. The subject and the question were their choice. They wrote two manuscripts, one with the upper bound and one with the construction. They had help from Claude models. The occurrence weights $1/\occ(\tau)$ came out of work with one Claude Opus helper, and the first locally minimal solution count, with its encoding in an array, was proposed by another.
+
+In the following morning other AI models, among them Claude and Gemini models, read successive versions as referees and wrote programs to attack them. Gaps found in the earlier versions were closed. A Claude Opus model then re-derived every step and wrote the present paper from the two manuscripts. In doing so it changed the notation, reused Lemma~\ref{clip} in Section~\ref{sec:profiles} in place of a separate argument, derived the upper half of Theorem~\ref{main} directly from Theorem~\ref{upper}, wrote out Sections~\ref{near} and~\ref{far} at greater length, and rewrote the programs.
+
+\textbf{No human mathematician has checked any of this.} AI readers share blind spots, with each other and with the authors. The part most in need of a sceptical expert is Section~\ref{far}, where the second moment must come out exactly right and no computation can help. The upper bound has been checked by the Lean proof assistant; the construction that reaches it has not.
+
+\section*{Credits}
+\addcontentsline{toc}{section}{Credits}
+This work stands on questions and ideas of the people below. None of them has seen or endorsed it.
+
+\begin{itemize}[topsep=3pt,itemsep=1pt,leftmargin=*]
+\item \textbf{Tyler B. Hughes} found intervals that are not Sperner and asked the questions that started this~\cite{hughes}.
+\item \textbf{Peter R. W. McNamara} and \textbf{Einar Steingr\'imsson} asked whether all intervals are Sperner~\cite{ms}.
+\item \textbf{Sergi Elizalde} and \textbf{Peter R. W. McNamara} settled the consecutive pattern order~\cite{em}.
+\item \textbf{Vincent Vatter} collected the open problems on level sizes~\cite{vatter}.
+\item \textbf{mitsake-math} gave the closest earlier results, for intervals and for single tops~\cite{mits}.
+\item \textbf{M. H. Albert, Micah Coleman, Ryan Flynn} and \textbf{Imre Leader} invented the grid method used for recovering marks~\cite{grid}.
+\item \textbf{aadrianvv}, \textbf{Farilyaz} and \textbf{Luis Gonzalez} gave the counterexamples to the neighbouring conjecture on level sizes~\cite{aad,far,gonz}.
+\item \textbf{Lefteris M. Kirousis, Evangelos Kranakis, Danny Krizanc} and \textbf{Yannis C. Stamatiou}, and \textbf{Yacine Boufkhad} and \textbf{Thomas Hugel}, developed the counting of locally extreme solutions~\cite{kkks,bh}.
+\item \textbf{Ke Xu} and \textbf{Wei Li}, and \textbf{Chunyan Zhao, Ke Xu} and \textbf{Zhiming Zheng}, studied random constraint problems with growing label sets~\cite{xl,zxz}.
+\item \textbf{V\'it Jel\'inek, Michal Opler} and \textbf{Jakub Pek\'arek} showed how to write constraint problems into permutations~\cite{encoding}.
+\end{itemize}
+Models: GPT-6.3 Astra (OpenAI) for the mathematics, Claude (Anthropic) as helper, referee and for this text, Gemini (Google) as referee. Tools: Lean~4 with Mathlib for the upper bound, Python, NumPy, Matplotlib and Tectonic.
+
+\begin{thebibliography}{99}
+\small\raggedright\setlength{\itemsep}{2pt}
+\bibitem{aad} aadrianvv, \emph{McNamara--Steingr\'imsson's interval rank-unimodality conjecture}, in the collection \emph{Solved conjectures} curated by OpenAI Codex and Cinna Davis, November 2026. \url{https://itsdavis.com/solved-conjectures/results/mcnamara-steingrimsson-rank-unimodality/}.
+\bibitem{grid} M. H. Albert, M. Coleman, R. Flynn and I. Leader, \emph{Permutations containing many patterns}, Ann. Comb. 11 (2007), 265--270. \href{https://arxiv.org/abs/math/0609771}{arXiv:math/0609771}.
+\bibitem{bh} Y. Boufkhad and T. Hugel, \emph{Non uniform selection of solutions for upper bounding the 3-SAT threshold}, 2010. \href{https://arxiv.org/abs/1002.1636}{arXiv:1002.1636}, Section 3.
+\bibitem{em} S. Elizalde and P. R. W. McNamara, \emph{The structure of the consecutive pattern poset}. \href{https://arxiv.org/abs/1508.05963}{arXiv:1508.05963}, Theorem 5.6.
+\bibitem{far} Farilyaz, \emph{A rank-unimodality counterexample with top length 372}, in the same collection as~\cite{aad}. \url{https://itsdavis.com/solved-conjectures/results/mcnamara-steingrimsson-rank-unimodality/smaller_witness/}.
+\bibitem{gonz} L. Gonzalez, \emph{Small counterexamples to the McNamara--Steingr\'imsson conjecture}, 2026. \url{https://github.com/Luisproofs/mcnamara-steingrimsson-disproof}.
+\bibitem{hughes} T. B. Hughes, \emph{Non-Sperner intervals and unbounded exact deficiency in the classical permutation pattern poset}, 2026. \href{https://hexagonmath.org/2612.03234v1}{Hexagon 2612.03234v1}, Sections 2 and 6.
+\bibitem{encoding} V. Jel\'inek, M. Opler and J. Pek\'arek, \emph{Griddings of permutations and hardness of pattern matching}, 2021. \href{https://arxiv.org/abs/2107.10897}{arXiv:2107.10897}.
+\bibitem{kkks} L. M. Kirousis, E. Kranakis, D. Krizanc and Y. C. Stamatiou, \emph{Approximating the unsatisfiability threshold of random formulas}, Random Structures Algorithms 12 (1998), 253--269. We consulted the 1995 version by the first three authors, \href{https://carleton.ca/scs/research/scs-technical-reports/technical-reports-1995/tr-95-26-approximating-the-unsatisfiability-threshold-of-random-formulas/}{Carleton University report TR-95-26}, Sections 2 and 3.
+\bibitem{ms} P. R. W. McNamara and E. Steingr\'imsson, \emph{On the topology of the permutation pattern poset}, J. Combin. Theory Ser. A 134 (2015), 1--35. \href{https://arxiv.org/abs/1305.5569}{arXiv:1305.5569}, Conjecture 9.4 and Questions 9.5.
+\bibitem{mits} mitsake-math, \emph{Antichains, rank distributions and the permutation pattern order}, research drafts, 23 December 2026. \url{https://github.com/mitsake-math/permutation-pattern-width}, files \texttt{first/width.md}, \texttt{first/deficiency.md}, \texttt{second/cores.md}.
+\bibitem{vatter} V. Vatter, \emph{An assortment of problems in permutation patterns: unimodality, equivalence, derangements, and sorting}, 2026. \href{https://arxiv.org/abs/2602.16355}{arXiv:2602.16355}, Section 2.
+\bibitem{xl} K. Xu and W. Li, \emph{Exact phase transitions in random constraint satisfaction problems}, J. Artificial Intelligence Res. 12 (2000), 93--103. \href{https://arxiv.org/abs/cs/0004005}{arXiv:cs/0004005}. See also their \emph{Many hard examples in exact phase transitions}, \href{https://arxiv.org/abs/cs/0302001}{arXiv:cs/0302001}.
+\bibitem{zxz} C. Zhao, K. Xu and Z. Zheng, \emph{On the scaling window of Model RB}, 2008. \href{https://arxiv.org/abs/0801.3871}{arXiv:0801.3871}.
+\end{thebibliography}
+\end{document}
