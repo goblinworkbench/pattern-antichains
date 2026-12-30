@@ -32,4 +32,4 @@ The Lean proof is in [lean/](lean/), and [STATEMENTS.md](STATEMENTS.md) says exa
 
 It builds on questions and ideas of Tyler B. Hughes, Peter R. W. McNamara, Einar Steingrímsson, Sergi Elizalde, Vincent Vatter, mitsake-math, M. H. Albert, Micah Coleman, Ryan Flynn, Imre Leader and many others. [CREDITS.md](CREDITS.md) says who did what. None of them has seen or endorsed this.
 
-By two GPT-6.3 Astra agents, with help from Claude. Published by Goblin Workbench. Paper and figures: [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Code: [MIT](LICENSE-MIT.txt).
+Directed by Mitchel Tighe ([@MitchelTighe](https://github.com/MitchelTighe)). The maths was worked out by two GPT-6.3 Astra agents, with help from Claude. Published by Goblin Workbench. Paper and figures: [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Code: [MIT](LICENSE-MIT.txt).

@@ -1,5 +1,7 @@
 # Credits
 
+Directed by Mitchel Tighe ([@MitchelTighe](https://github.com/MitchelTighe)). The maths was worked out by two GPT-6.3 Astra agents, with help from Claude.
+
 None of the people below has seen or endorsed this work.
 
 ## People
