@@ -30,6 +30,8 @@ The Lean proof is in [lean/](lean/), and [STATEMENTS.md](STATEMENTS.md) says exa
 
 ## Credits
 
+The leading terms in our two upper bounds already appear in [Dubins and Pitman’s martingale inequalities (1980, §4)](https://doi.org/10.1007/BF00538887) and [Hill and Kertz’s optimal stopping theorem for arbitrarily dependent observations in [0,1] (1983)](https://doi.org/10.1090/S0002-9947-1983-0697070-7). Maximizing the corresponding gains gives $(1-1/r)^r$ and $1/e$. The application to permutation intervals, the finite error term and the proposed construction require separate arguments.
+
 It builds on questions and ideas of Tyler B. Hughes, Peter R. W. McNamara, Einar Steingrímsson, Sergi Elizalde, Vincent Vatter, mitsake-math, M. H. Albert, Micah Coleman, Ryan Flynn, Imre Leader and many others. [CREDITS.md](CREDITS.md) says who did what. None of them has seen or endorsed this.
 
 Directed by Mitchel Tighe ([@MitchelTighe](https://github.com/MitchelTighe)). The maths was worked out by two GPT-6.3 Astra agents, with help from Claude. Published by Goblin Workbench. Paper and figures: [CC BY 4.0](LICENSE-CC-BY-4.0.txt). Code: [MIT](LICENSE-MIT.txt).

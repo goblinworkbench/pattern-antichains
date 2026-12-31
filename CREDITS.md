@@ -20,6 +20,8 @@ None of the people below has seen or endorsed this work.
 - **Ke Xu** and **Wei Li** introduced random constraint problems with a growing number of labels and exact thresholds. [Paper](https://arxiv.org/abs/cs/0004005).
 - **Chunyan Zhao, Ke Xu** and **Zhiming Zheng** studied how sharp those thresholds are. [Paper](https://arxiv.org/abs/0801.3871).
 - **Vít Jelínek, Michal Opler** and **Jakub Pekárek** showed how to write constraint problems into permutations. [Paper](https://arxiv.org/abs/2107.10897).
+- **Lester E. Dubins** and **Jim Pitman** established the martingale maximal inequalities (1980, §4) where the leading terms of our two upper bounds already appear. [Paper](https://doi.org/10.1007/BF00538887).
+- **Theodore P. Hill** and **Robert P. Kertz** proved the matching optimal stopping theorem for arbitrarily dependent observations in [0,1] (1983), whose maximizing gains are $(1-1/r)^r$ and $1/e$. The application to permutation intervals, the finite error term and the proposed construction require separate arguments. [Paper](https://doi.org/10.1090/S0002-9947-1983-0697070-7).
 
 ## Models and tools
 
