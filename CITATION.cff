@@ -1,24 +1,35 @@
 cff-version: 1.2.0
-message: "If you use this, please cite it as below, and say that it is an unrefereed claim by AI agents."
-type: dataset
-title: "Mixing lengths in intervals of permutation patterns: a claimed proof of the best constants when both ends may be chosen"
+message: "Please credit the AI agents. Lean checked the main results. The paper has had no human mathematical review."
+type: software
+title: "Mixing lengths in intervals of permutation patterns: Lean proofs and finite checks"
 authors:
   - name: "Two GPT-6.3 Astra agents"
 contact:
   - name: "Goblin Workbench (please use the issues page of this repository)"
-date-released: 2026-12-26
-version: "1.0"
-license:
-  - CC-BY-4.0
-  - MIT
+date-released: 2026-12-31
+version: "1.1"
+repository-code: "https://github.com/goblinworkbench/pattern-antichains"
+license: MIT
 keywords:
   - permutation patterns
   - pattern poset
   - Sperner property
   - antichains
 abstract: >-
-  A claimed proof that, over intervals of the permutation pattern order with both ends free,
-  the largest antichain exceeds the largest level by at most (1/e + o(1)) times the middle
-  binomial coefficient, and by at most ((1-1/r)^r + o(1)) times it when r lengths are used,
-  and that both constants are approached. The upper bound has been checked by the Lean proof
-  assistant; the construction that reaches it has not. No mathematician has read it.
+  Over permutation pattern intervals with both ends free, the maximum gain
+  from mixing lengths, divided by the middle binomial coefficient, tends to
+  (1-1/r)^r for at most r lengths (fixed r >= 2) and to 1/e without a length
+  limit. Lean checked the upper bounds, the simultaneous construction and
+  both limits. The formal proof differs in places from the paper. The
+  near-equality and general profile theorems remain outside the formal proof.
+  No human mathematician has read the work.
+preferred-citation:
+  type: report
+  title: "Mixing lengths in intervals of permutation patterns: a claimed proof of the best constants when both ends may be chosen"
+  authors:
+    - name: "Two GPT-6.3 Astra agents"
+  license: CC-BY-4.0
+  year: 2026
+  date-released: 2026-12-26
+  url: "https://github.com/goblinworkbench/pattern-antichains/blob/main/paper.pdf"
+  notes: "Verification update added 31 December 2026. Lean checked Theorems 2.1 and 2.3. No human mathematician has reviewed the paper."

@@ -12,9 +12,9 @@ Collect as many different patterns from the list as you can. **If one pattern co
 
 Taking every distinct pattern of one length is safe. We call that a **level**. Can mixing lengths beat the biggest level? **Yes. Tyler Hughes found a case where seven becomes eight.** How much can mixing buy you in the best case?
 
-You get to choose both the list and a pattern every member of your collection must contain. As the list grows, the paper claims the best gain approaches **25 extra patterns with two lengths, or about 37 with no length limit**, per 100 ways to keep half the positions.
+You get to choose both the list and a pattern every member of your collection must contain. As the list grows, the best gain approaches **25 extra patterns with two lengths, or about 37 with no length limit**, per 100 ways to keep half the positions.
 
-> **What’s checked?** The Lean proof assistant has verified an upper bound on the gain. The claim that examples can get arbitrarily close to it is still unverified. Two AI agents wrote the original arguments. According to the paper, no human mathematician has checked it.
+> **A computer has now checked both halves.** Lean verified the upper limits and a way to get as close as you like. Two AI agents did the maths. Some claims remain unchecked. No human mathematician has read the paper.
 
 [Read the paper](paper.pdf) · [Exact statements](#the-precise-claim) · [Run the checks](#how-to-verify-the-results) · [Lean coverage](STATEMENTS.md)
 
@@ -36,15 +36,15 @@ Hughes showed that mixing can win. This paper asks for the **largest possible ga
 
 To compare lists of different sizes, count the ways to keep half the positions, rounding down. Call these *middle choices*. With seven positions there are 35 ways to keep three. Hughes’s gain is one extra pattern per 35 middle choices.
 
-Now imagine much longer lists. For every 100 middle choices, the paper claims the best possible gain approaches **25 extra patterns** with two lengths, or **about 36.79** with no limit on lengths. The best level itself can be much smaller than 100 on this scale.
+Now imagine much longer lists. For every 100 middle choices, the best possible gain approaches **25 extra patterns** with two lengths, or **about 36.79** with no limit on lengths. The best level itself can be much smaller than 100 on this scale.
 
 ![Limiting gain bounds per 100 middle choices. The two-length curve peaks at 25 when the best level has 50. The unrestricted curve peaks near 36.79 when the best level is also about 36.79.](assets/gain-curves.png)
 
-Look at the square on the dashed curve. The best single level gives 50 per 100. The proposed two-length construction approaches 75. **The gap is 25**, a 50% improvement on that level. The curves show limiting bounds. For a finite list, the bound includes an extra term that shrinks as the list grows.
+Look at the square on the dashed curve. The best single level gives 50 per 100. The two-length construction approaches 75. **The gap is 25**, a 50% improvement on that level. The curves show limiting bounds. For a finite list, the bound includes an extra term that shrinks as the list grows.
 
 The leading terms of both upper bounds already appear in [Lester E. Dubins and Jim Pitman’s martingale inequalities (1980, §4)](https://doi.org/10.1007/BF00538887). [Theodore P. Hill and Robert P. Kertz (1983)](https://doi.org/10.1090/S0002-9947-1983-0697070-7) proved the matching optimal stopping theorem for arbitrarily dependent observations in the unit interval. In that problem you compare picking a value as you go with seeing the best value in hindsight.
 
-The proposed contribution here is to handle repeated patterns, bound the error for finite lists and build permutation intervals that approach those same limits. **Hughes’s question about taking *all* patterns of one list remains open.** The upper bound carries over. The proposed construction needs the freedom to choose a required pattern.
+This work handles repeated patterns, bounds the error for finite lists and builds permutation intervals that approach those same limits. **Hughes’s question about taking *all* patterns of one list remains open.** The upper bound carries over. The construction needs the freedom to choose a required pattern.
 
 ## How the proof works (no PhD required)
 
@@ -88,25 +88,25 @@ For every such interval and every integer $r\ge2$, set $G_r(x)=x(r-1)(1-x^{1/(r-
 
 The chart plots $100G_2(x)$ and $100G(x)$ against $100x$, with the left endpoint drawn by continuity. For general $r$, the maxima of $G_r$ and $G$ occur at $x=(1-1/r)^{r-1}$ and $x=1/e$, respectively. The earlier probability bounds correspond to the **width** terms $x+G_r(x)$ and $x+G(x)$ before subtracting the baseline $x$. The permutation argument supplies the finite error.
 
-### Theorem 2.3 · Proposed matching lower bounds
+### Theorem 2.3 · Matching lower bounds verified in Lean
 
-For each fixed $\lambda\in(0,1)$ the paper claims **one sequence** of intervals, one for each sufficiently large top length $n$, with $R/B_n\to\lambda$ and, simultaneously for every fixed $r\ge2$,
+For each fixed $\lambda\in(0,1)$ there is **one sequence** of intervals, one for every top length $n$, with $R/B_n\to\lambda$ and, simultaneously for every fixed $r\ge2$,
 
 ```math
 \frac{w_r}{B_n}\to\lambda+G_r(\lambda),\quad
 \frac{w}{B_n}\to\lambda+G(\lambda).
 ```
 
-Thus, maximizing over $\sigma\le\pi$ with $|\pi|=n$ **before** taking each limit, the claim is
+Thus, maximizing over $\sigma\le\pi$ with $|\pi|=n$ **before** taking each limit, we get
 
 ```math
 \begin{aligned}
-\lim_{n\to\infty}\max\frac{w_r-R}{B_n}&=(1-1/r)^r,\\
+\lim_{n\to\infty}\max\frac{w_r-R}{B_n}&=(1-1/r)^r,\\[2pt]
 \lim_{n\to\infty}\max\frac{w-R}{B_n}&=1/e.
 \end{aligned}
 ```
 
-Only the upper directions are verified in [this Lean project](lean/). The proposed lower bounds give $o(1)$ with no matching error rate. The exact maximum for a given $n$ remains open. The paper gives no finite example attaining a limiting constant.
+[Lean](lean/) checks both limits. The lower bounds give $o(1)$ with no matching error rate. The exact maximum for a given $n$ remains open. The paper gives no finite example attaining a limiting constant.
 
 **Related problems.** [mitsake-math](https://github.com/mitsake-math/permutation-pattern-width) already gave intervals with $w/R$ of order $\sqrt n$, settling the unbounded ratio question. For $\sigma=\varnothing$, the lower bound cited in §11 has order $B_n/n$, against the upper bound $(1/e+o(1))B_n$ here. [McNamara and Steingrímsson](https://arxiv.org/abs/1305.5569) posed the interval question. [Elizalde and McNamara](https://arxiv.org/abs/1508.05963) proved strong Sperner for **consecutive** patterns, a different order.
 
@@ -164,15 +164,15 @@ Count only **canonical** solutions $Z$. No single label may be lowered while pre
 
 $`\displaystyle M=e^{-3\alpha/8}\prod_v\frac{1-(1-q)^{D_v}}{\sqrt q}.`$
 
-**Lemma 6.4 (claimed).** As $D\to\infty$, for $\alpha,M$ in fixed compact subsets of $(0,\infty)$ and a fixed bound on $D^2|p-1/2|$,
+**Lemma 6.4 ([moments in Lean](lean/PatternAntichains/AsymptoticMoments.lean)).** As $D\to\infty$, for $\alpha,M$ in fixed compact subsets of $(0,\infty)$ and a fixed bound on $D^2|p-1/2|$,
 
 $`\displaystyle \mathbb E_p Z=M+o(1),`$
 
 $`\displaystyle \mathbb E_G\mathbb E_p Z^2\le M+M^2e^\alpha+o(1).`$
 
-The first estimate is uniform in the graph. The second averages over graphs. In §6.4 two canonical solutions cannot disagree on a connected component of size one or two in the disagreement graph. In [§6.5](paper.pdf#page=17), $k_1,k_2$ count agreements on the left and right. The large-$k_2$ tail gets a first-moment estimate. The cutoff $k_2\le h/((1/p-1)d)$ must stay inside the squared-weight expectation in Step 3. An untruncated estimate there fails.
+The first estimate is uniform in the graph. The second averages over graphs. In §6.4 two canonical solutions cannot disagree on a connected component of size one or two in the disagreement graph. In [§6.5](paper.pdf#page=17), $k_1,k_2$ count agreements on the left and right. The tail for large $k_2$ gets a first-moment estimate. The cutoff $k_2\le h/((1/p-1)d)$ must stay inside the squared-weight expectation in Step 3. An untruncated estimate there fails.
 
-**Proposition 7.1 (claimed).** Let $N_{\rm open}$ count open sites and $V=(2N_{\rm open}-N)/\sqrt N$. With $\alpha$ in a fixed compact subset of $(0,\infty)$, tune $`M(1/2)=\exp(\alpha/2-\sqrt\alpha\,t+o(1))`$. At $p=1/2$ the graph-averaged probability of no solution with $V\ge t+\gamma$, and that of a solution with $V\le t-\gamma$, are each at most $`e^{-\sqrt\alpha\,\gamma}+o(1)`$ for fixed $\gamma>0$ and bounded $t$. The likelihood-ratio argument compares $1/2$ with $(1-D^{-2})/2$. Its cancellation needs the exact factor $e^\alpha$ in §6.5.
+**Proposition 7.1 (paper version).** Let $N_{\rm open}$ count open sites and $V=(2N_{\rm open}-N)/\sqrt N$. With $\alpha$ in a fixed compact subset of $(0,\infty)$, tune $`M(1/2)=\exp(\alpha/2-\sqrt\alpha\,t+o(1))`$. At $p=1/2$ the graph-averaged probability of no solution with $V\ge t+\gamma$, and that of a solution with $V\le t-\gamma$, are each at most $`e^{-\sqrt\alpha\,\gamma}+o(1)`$ for fixed $\gamma>0$ and bounded $t$. The likelihood-ratio argument compares $1/2$ with $(1-D^{-2})/2$. Its cancellation needs the exact factor $e^\alpha$ in §6.5. [Lean bounds the two tails together](lean/PatternAntichains/UniformThreshold.lean) by twice the displayed leading term plus a vanishing error.
 
 </details>
 
@@ -199,7 +199,7 @@ The array has $N+O(D^3\log D)$ marks, with $n-N\sim n^{9/10}$. Reserve pieces in
 
 ### Small finite checks
 
-From the repository root, use Python 3.10 or later with the standard library and assertions enabled. The suite takes about 20 seconds.
+From the repository root, use Python 3.10 or later with the standard library and assertions enabled. The suite took about 30 seconds on two CPUs.
 
 ```sh
 python checks/run_all.py
@@ -218,9 +218,9 @@ The finite error is large in tiny examples. The lower-bound estimates as written
 
 ### Lean 4 and Mathlib
 
-[Setup and proof guide](lean/README.md) · [Main declarations](lean/PatternAntichains.lean) · [Statement comparison](STATEMENTS.md) · [Missing construction steps](lean/CONSTRUCTION.md)
+[Setup and proof guide](lean/README.md) · [Main declarations](lean/PatternAntichains.lean) · [Statement comparison](STATEMENTS.md) · [How the constructions differ](lean/CONSTRUCTION.md)
 
-Use [elan](https://github.com/leanprover/elan) or Lean 4.24.0. The [manifest](lean/lake-manifest.json) pins Mathlib v4.24.0. Allow about 9 GB and a network connection for the cache. From the repository root run
+Use [elan](https://github.com/leanprover/elan) or Lean 4.24.0. The [manifest](lean/lake-manifest.json) pins Mathlib v4.24.0. Allow 12 GB of free space and a network connection for the initial downloads. See the [build notes](lean/README.md#check-the-result) for timings. From the repository root run
 
 ```sh
 cd lean
@@ -230,11 +230,11 @@ lake env lean Audit.lean
 lake env lean Reader.lean
 ```
 
-Compare the [audit](lean/Audit.lean) with [AXIOMS.txt](lean/AXIOMS.txt). The listed axioms are `propext`, `Classical.choice` and `Quot.sound`. [Reader.lean](lean/Reader.lean) checks the meanings of the maxima and restates the bounds.
+Compare the output of [the audit](lean/Audit.lean) with [AXIOMS.txt](lean/AXIOMS.txt). The listed axioms are `propext`, `Classical.choice` and `Quot.sound`. [Reader.lean](lean/Reader.lean) checks the meanings of the maxima and restates the bounds and the simultaneous limits.
 
-Lean checks Lemma 3.1, all four inequalities of Theorem 2.1, $\varepsilon_n\le\sqrt{32/(n+1)}$, convergence to zero and the upper directions of the two gain limits. The paper gives $\varepsilon_n\sim\sqrt{2\pi/n}$. Lean takes a different route after deletion.
+Lean checks Lemma 3.1, all four inequalities of Theorem 2.1, $\varepsilon_n\le\sqrt{32/(n+1)}$, convergence to zero and both parts of Theorem 2.3. The sharper estimate $\varepsilon_n\sim\sqrt{2\pi/n}$ is in the paper only.
 
-The project also proves separate results on gates, triples, threshold shifts, selection, anchors, decoding and canonical pairs. Their hypotheses have yet to be verified together for the paper’s array. **The matching construction, near-equality theorems, profile theorem and probability estimates remain unverified here.**
+Lean uses a different argument after deletion and builds the examples with wider tiles and a simpler bound on chains. **The formal proof has a narrower scope than the paper.** It leaves out the near-equality theorems (4.1 and 4.2), general profiles (5.1), upward closed families (Remark 2.2) and the $\Theta(\sqrt n)$ bottom length in Lemma 5.2.
 
 ## Repository map
 
@@ -244,13 +244,13 @@ The project also proves separate results on gates, triples, threshold shifts, se
 | [Original figures](figures/) · [Plotting script](figures/figures.py) | Run `python figures/figures.py` with NumPy and Matplotlib to regenerate the paper’s five PDF and PNG figures. [README illustrations](assets/) are separate. |
 | [Checks](checks/) · [Runner](checks/run_all.py) | Four finite tests and their reference output. |
 | [Lean project](lean/) · [Proof modules](lean/PatternAntichains/) | Definitions, proof scripts, small examples and audit. |
-| [Credits](CREDITS.md) · [Citation](CITATION.cff) | Sources and attribution. Please describe this as an unrefereed claim by AI agents when citing it. |
+| [Credits](CREDITS.md) · [Citation](CITATION.cff) | Sources and attribution. Please credit the AI agents and distinguish the checked results from the rest of the unrefereed paper. |
 
 **Found a gap or an earlier result?** Please [open an issue](https://github.com/goblinworkbench/pattern-antichains/issues). A line number or a reference would help, especially for the second moment in §6.5.
 
 ## Credits and licenses
 
-Directed by Mitchel Tighe ([@MitchelTighe](https://github.com/MitchelTighe)) and published by Goblin Workbench. On the night of December 25–26, 2026, two GPT-6.3 Astra agents were asked to find and prove something new. They chose the question and tried to break each other’s arguments. Claude models contributed ideas, reviewed the work and wrote the paper and scripts from the two manuscripts. Gemini also reviewed the work.
+Directed by Mitchel Tighe ([@MitchelTighe](https://github.com/MitchelTighe)) and published by Goblin Workbench. On the night of December 25–26, 2026, two GPT-6.3 Astra agents were asked to find and prove something new. They chose the question and tried to break each other’s arguments. Claude models contributed ideas, reviewed the work and wrote the paper and scripts from the two manuscripts. Gemini also reviewed the work and compared the formal statements with the paper.
 
 The work draws on ideas and questions from Tyler B. Hughes, Peter R. W. McNamara, Einar Steingrímsson, Sergi Elizalde, Vincent Vatter, mitsake-math, M. H. Albert, Micah Coleman, Ryan Flynn, Imre Leader and others. [CREDITS.md](CREDITS.md) details those contributions and the earlier probability results. The cited researchers have neither seen nor endorsed this work.
 

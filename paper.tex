@@ -53,6 +53,12 @@
 \begin{document}
 \maketitle
 
+\enlargethispage{.6\baselineskip}
+\vspace{-1.4em}
+\noindent\begin{minipage}{\linewidth}\small\color{ink}
+\textbf{Update, 31 December 2026.} Lean has now checked the upper bounds (Theorem~\ref{upper}), a matching construction and both limits of maximum gains (Theorem~\ref{main}). This supersedes the status reports below. The formal proof differs in places. See \texttt{STATEMENTS.md} for its scope.
+\end{minipage}\par\bigskip
+
 \noindent
 Fix a permutation $\pi$ of length $n$ and a permutation $\sigma$ contained in it, and look at the interval $[\sigma,\pi]$: all distinct patterns of $\pi$ that contain $\sigma$. All its members of one length form an antichain. This paper claims a proof of how much bigger an antichain can get by mixing lengths, when both $\sigma$ and $\pi$ may be chosen freely. In units of the middle binomial coefficient $B_n=\binom{n}{\lfloor n/2\rfloor}$, the largest possible gain tends to $1/\e$, and it tends to $(1-1/r)^r$ if at most $r$ lengths may be used. So two lengths can gain up to $1/4$. Four limits belong right next to that statement.
 \begin{itemize}[topsep=3pt,itemsep=1pt]

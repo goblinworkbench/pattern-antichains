@@ -88,3 +88,25 @@ theorem restricted_written_out {σ π : Pattern} (hs : σ ≤ π) {r : ℕ} (hr 
 #print axioms gain_written_out
 #print axioms width_written_out
 #print axioms restricted_written_out
+
+open Filter
+open scoped Topology
+
+-- Re-state the limits directly using the original combinatorial functions.
+example (a : ℝ) (ha : 0 < a) (hb : a < 1) :
+    ∃ σ π : ℕ → Pattern, (∀ n, (π n).len = n ∧ σ n ≤ π n) ∧
+      Tendsto (fun n => (largest (σ n) (π n):ℝ)/(n.choose (n/2):ℝ)) atTop (𝓝 a) ∧
+      (∀ r : ℕ, 2 ≤ r → Tendsto
+        (fun n => (widthAtMost (σ n) (π n) r:ℝ)/(n.choose (n/2):ℝ))
+        atTop (𝓝 (a*(1+((r:ℝ)-1)*(1-a^(1/((r:ℝ)-1))))))) ∧
+      Tendsto (fun n => (width (σ n) (π n):ℝ)/(n.choose (n/2):ℝ)) atTop
+        (𝓝 (a*(1+Real.log (1/a)))) := Patterns.attainment ha hb
+
+-- Verify that the quantity in the second statement really is maximized.
+example (n : ℕ) (W : Pattern → Pattern → ℕ) :
+    ∃ σ π : Pattern, π.len = n ∧ σ ≤ π ∧
+      Patterns.Array.maximumGain W n = ((W σ π:ℝ)-largest σ π)/(n.choose (n/2):ℝ) ∧
+      ∀ s t : Pattern, t.len = n → s ≤ t →
+        ((W s t:ℝ)-largest s t)/(n.choose (n/2):ℝ) ≤ Patterns.Array.maximumGain W n := by
+  obtain ⟨σ,π,len,h,m⟩ := Patterns.Array.max_witness W n
+  exact ⟨σ,π,len,h,m,fun _ _ u v => Patterns.Array.gain_le W u v⟩

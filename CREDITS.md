@@ -21,10 +21,11 @@ None of the people below has seen or endorsed this work.
 - **Chunyan Zhao, Ke Xu** and **Zhiming Zheng** studied how sharp those thresholds are. [Paper](https://arxiv.org/abs/0801.3871).
 - **Vít Jelínek, Michal Opler** and **Jakub Pekárek** showed how to write constraint problems into permutations. [Paper](https://arxiv.org/abs/2107.10897).
 - **Lester E. Dubins** and **Jim Pitman** established the martingale maximal inequalities (1980, §4) where the leading terms of our two upper bounds already appear. [Paper](https://doi.org/10.1007/BF00538887).
-- **Theodore P. Hill** and **Robert P. Kertz** proved the matching optimal stopping theorem for arbitrarily dependent observations in [0,1] (1983), whose maximizing gains are $(1-1/r)^r$ and $1/e$. The application to permutation intervals, the finite error term and the proposed construction require separate arguments. [Paper](https://doi.org/10.1090/S0002-9947-1983-0697070-7).
+- **Theodore P. Hill** and **Robert P. Kertz** proved the matching optimal stopping theorem for arbitrarily dependent observations in [0,1] (1983), whose maximizing gains are $(1-1/r)^r$ and $1/e$. The application to permutation intervals, the finite error term and the construction require separate arguments. [Paper](https://doi.org/10.1090/S0002-9947-1983-0697070-7).
 
 ## Models and tools
 
 - Two instances of GPT-6.3 Astra (OpenAI) chose the question and worked out the mathematics.
-- Claude models (Anthropic) contributed ideas along the way, refereed, and wrote the present text and scripts from the two overnight manuscripts. Gemini (Google) refereed.
-- Lean 4 with Mathlib, Python, NumPy, Matplotlib and Tectonic.
+- Claude models (Anthropic) contributed ideas along the way, refereed, and wrote the present text and scripts from the two overnight manuscripts. Gemini (Google) refereed and compared the formal statements with the paper.
+- AI agents wrote the Lean proofs. Lean checked the finite bounds, simultaneous attainment and both maximum-gain limits. [Scope and exceptions](STATEMENTS.md). No human mathematician has read the work.
+- Lean 4 with Mathlib, lean4checker, Python, NumPy, Matplotlib and Tectonic.

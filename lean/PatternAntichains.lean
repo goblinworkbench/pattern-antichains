@@ -1,9 +1,163 @@
 import PatternAntichains.Limits
 import PatternAntichains.Small
 import PatternAntichains.Anchors
+import PatternAntichains.Localization
+import PatternAntichains.GateWords
 import PatternAntichains.Decode
+import PatternAntichains.Marked
+import PatternAntichains.Occurrence
 import PatternAntichains.Selector
 import PatternAntichains.Pairs
+import PatternAntichains.Agreement
+import PatternAntichains.Sites
+import PatternAntichains.LineBlocks
+import PatternAntichains.Bridge
+import PatternAntichains.Moment
+import PatternAntichains.Far
+import PatternAntichains.Matching
+import PatternAntichains.FarGraph
+import PatternAntichains.FarTail
+import PatternAntichains.SharpWeight
+import PatternAntichains.Draws
+import PatternAntichains.Exceptions
+import PatternAntichains.Dependence
+import PatternAntichains.Discarded
+import PatternAntichains.Contribution
+import PatternAntichains.FarSplit
+import PatternAntichains.SingleChanges
+import PatternAntichains.RoughBound
+import PatternAntichains.TypicalLines
+import PatternAntichains.DoubleMean
+import PatternAntichains.CanonicalSupport
+import PatternAntichains.Sieve
+import PatternAntichains.SievePoisson
+import PatternAntichains.MoveLocal
+import PatternAntichains.MovePoisson
+import PatternAntichains.FirstPoisson
+import PatternAntichains.MoveLoss
+import PatternAntichains.PairPoisson
+import PatternAntichains.PairCorrection
+import PatternAntichains.CorrectedMoment
+import PatternAntichains.LocalVariance
+import PatternAntichains.MeanVariance
+import PatternAntichains.RankBounds
+import PatternAntichains.CenterBounds
+import PatternAntichains.MomentErrors
+import PatternAntichains.SharpMoments
+import PatternAntichains.Parameters
+import PatternAntichains.Scales
+import PatternAntichains.Collisions
+import PatternAntichains.GraphLimit
+import PatternAntichains.ExpTail
+import PatternAntichains.DiscardLimit
+import PatternAntichains.CenterLimit
+import PatternAntichains.MoveLimit
+import PatternAntichains.AsymptoticErrors
+import PatternAntichains.Compact
+import PatternAntichains.NearEdges
+import PatternAntichains.NearSites
+import PatternAntichains.NearCount
+import PatternAntichains.NearLayer
+import PatternAntichains.NearTail
+import PatternAntichains.NearLimit
+import PatternAntichains.AsymptoticMoments
+import PatternAntichains.Terminal
+import PatternAntichains.SkewSum
+import PatternAntichains.Reserve
+import PatternAntichains.ReserveLength
+import PatternAntichains.ReserveOccurrence
+import PatternAntichains.StripBounds
+import PatternAntichains.CoreCapacity
+import PatternAntichains.AnchorFrame
+import PatternAntichains.BlockedRows
+import PatternAntichains.ArrayRigidity
+import PatternAntichains.BandPlan
+import PatternAntichains.CellGeometry
+import PatternAntichains.PhysicalReading
+import PatternAntichains.GateCells
+import PatternAntichains.PaddedEncoding
+import PatternAntichains.TileHits
+import PatternAntichains.TileDecode
+import PatternAntichains.ReserveSelection
+import PatternAntichains.PaddedWords
+import PatternAntichains.PaddedMenu
+import PatternAntichains.Ruler
+import PatternAntichains.Blueprint
+import PatternAntichains.GridTiles
+import PatternAntichains.GridFill
+import PatternAntichains.GridBands
+import PatternAntichains.GlobalMarks
+import PatternAntichains.GlobalPieces
+import PatternAntichains.GridRead
+import PatternAntichains.StripTest
+import PatternAntichains.SelectedTrack
+import PatternAntichains.GridSwitch
+import PatternAntichains.PhysicalSites
+import PatternAntichains.GridSolution
+import PatternAntichains.GridCost
+import PatternAntichains.GridTotal
+import PatternAntichains.StripCount
+import PatternAntichains.ReserveRisk
+import PatternAntichains.Realize
+import PatternAntichains.Wiring
+import PatternAntichains.WiredSolution
+import PatternAntichains.Likelihood
+import PatternAntichains.Threshold
+import PatternAntichains.PoolTilt
+import PatternAntichains.TiltScales
+import PatternAntichains.RiskLimit
+import PatternAntichains.OpenScore
+import PatternAntichains.SharpThreshold
+import PatternAntichains.UniformThreshold
+import PatternAntichains.SharedGraph
+import PatternAntichains.TunedGraph
+import PatternAntichains.CoinFiber
+import PatternAntichains.Conditioned
+import PatternAntichains.LayerLaw
+import PatternAntichains.WindowLaw
+import PatternAntichains.GroupBound
+import PatternAntichains.CoinNoise
+import PatternAntichains.TotalScore
+import PatternAntichains.LengthTransfer
+import PatternAntichains.Residual
+import PatternAntichains.MenuBridge
+import PatternAntichains.LogProfile
+import PatternAntichains.ScoreLimits
+import PatternAntichains.LocalNormal
+import PatternAntichains.WordRatio
+import PatternAntichains.WindowFloor
+import PatternAntichains.PositiveWindow
+import PatternAntichains.MenuWindows
+import PatternAntichains.ProfileBridge
+import PatternAntichains.LevelCeiling
+import PatternAntichains.Apportion
+import PatternAntichains.LabelStep
+import PatternAntichains.Dial
+import PatternAntichains.OrdinaryPools
+import PatternAntichains.PoolBoard
+import PatternAntichains.Targets
+import PatternAntichains.ChooseLabels
+import PatternAntichains.CeilingLimits
+import PatternAntichains.PrefixBound
+import PatternAntichains.BothWindows
+import PatternAntichains.Attainment
+import PatternAntichains.ScaleCost
+import PatternAntichains.FillBudget
+import PatternAntichains.RangeControl
+import PatternAntichains.ChooseRange
+import PatternAntichains.ActualSize
+import PatternAntichains.FixedMenu
+import PatternAntichains.Requests
+import PatternAntichains.Together
+import PatternAntichains.JointMenu
+import PatternAntichains.WordOrder
+import PatternAntichains.PriceMenu
+import PatternAntichains.Geometric
+import PatternAntichains.GeometricSum
+import PatternAntichains.OptimalRequests
+import PatternAntichains.Diagonal
+import PatternAntichains.SharpValues
+import PatternAntichains.Extrema
 
 namespace Patterns
 open Finset
@@ -132,3 +286,44 @@ theorem canonical_pairs {L R : Type} [DecidableEq L] [DecidableEq R]
       (∃ b, P.edge i b ∧ b ≠ j ∧ y b ≠ v b) ∨
       (∃ a, P.edge a j ∧ a ≠ i ∧ x a ≠ u a)) :=
   TableSystem.no_small_components h g
+
+/-- The finite menu bound for covered subsets. Decoding follows from the grid
+witnesses, and word monotonicity follows from gate coverage and the chain
+in the bottom. The construction still has to supply these hypotheses. -/
+theorem covered_menu {G : AnchorData π} {B : G.Bands}
+    (gates : Fin l → AnchorData.Gate B) (S : Finset (Positions π))
+    {layout : Fin π.len → Cell} (hi : Function.Injective layout)
+    (t : Word l → ℝ) (ht : Antitone t)
+    (chain : increasing (height G) ≤ σ)
+    (good : ∀ s ∈ S, σ ≤ pattern π s)
+    (grid : ∀ s ∈ S, CoveredGrid layout s)
+    (cover : ∀ s ∈ S, ∀ i, (gates i).Covered s)
+    (groups : ∀ s ∈ S, ∀ u ∈ S, s.card < u.card →
+      t (AnchorData.Gate.bits gates s) < t (AnchorData.Gate.bits gates u))
+    (few : (S.image card).card ≤ r) :
+    Anti (S.image (pattern π)) ∧ S.card ≤ widthAtMost σ π r := by
+  refine selector S (AnchorData.Gate.bits gates) t ht good ?_ ?_ groups few
+  · intro s hs u hu he
+    exact injective_grid hi (grid s hs) (grid u hu) he
+  · intro s hs u _ he
+    exact AnchorData.Gate.word_mono gates (cover s hs) (chain.trans (good s hs)) he
+
+/-- Every fixed λ in (0,1) is attained by a single sequence of intervals.
+It realizes all restricted constants and the unrestricted constant together. -/
+theorem attainment {u : ℝ} (hu : 0 < u) (hu' : u < 1) :
+    ∃ σ π : ℕ → Pattern, (∀ n, (π n).len = n ∧ σ n ≤ π n) ∧
+      Tendsto (fun n => (largest (σ n) (π n):ℝ)/central n) atTop (𝓝 u) ∧
+      (∀ r : ℕ, 2 ≤ r → Tendsto (fun n => (widthAtMost (σ n) (π n) r:ℝ)/central n)
+        atTop (𝓝 (u*(1+((r:ℝ)-1)*(1-u^(1/((r:ℝ)-1))))))) ∧
+      Tendsto (fun n => (width (σ n) (π n):ℝ)/central n)
+        atTop (𝓝 (u*(1+Real.log (1/u)))) :=
+  Array.attainment hu hu'
+
+/-- Both limits are of actual maxima over all intervals at each top length.
+See Array.max_witness for the finite maximizers. -/
+theorem sharp_maxima :
+    (∀ r : ℕ, 2 ≤ r →
+      Tendsto (Array.maximumGain (fun σ π => widthAtMost σ π r))
+        atTop (𝓝 ((1-1/(r:ℝ))^r))) ∧
+    Tendsto (Array.maximumGain width) atTop (𝓝 (1/Real.exp 1)) :=
+  ⟨fun _ h => Array.restricted_gain h,Array.unrestricted_gain⟩
